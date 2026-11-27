@@ -16,6 +16,15 @@
 | 8 | Limitações por impressora e por Windows documentadas | Utilizador | ☐ | |
 | 9 | Decisão da direção para a Fase 2 | Direção | ☐ | |
 
+## Verificação em PostgreSQL local (antes do deploy)
+
+| Verificação | Estado | Prova |
+|---|---|---|
+| `npm run db:verify` (migração + `migrate diff` + integração) em PostgreSQL local | ☐ por executar | |
+| Backend local + agente local gravam impressões na base de dados local | ☐ por executar | |
+
+> Esta verificação **não fecha** nenhum critério do M1 por si só; reduz o risco antes do deploy.
+
 ## Resultado automático (`npm run m1:check`)
 
 <!-- M1CHECK:START -->

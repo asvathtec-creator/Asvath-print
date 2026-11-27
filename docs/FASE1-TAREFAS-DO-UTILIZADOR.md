@@ -2,11 +2,13 @@
 
 Guia independente, por ordem. Todos os comandos são para **PowerShell** (Windows 10/11). Em cada passo: o que fazer, **o que deves ver** e **o que fazer se falhar**.
 
-> **Honestidade sobre o estado:** tudo o que está aqui foi escrito com base no código entregue e na documentação atual do Neon, Prisma e Railway. **Nenhum destes passos foi executado** (o ambiente de desenvolvimento não tem Windows, nem acesso à tua conta, ao Neon ou ao Railway). Onde algo depende de verificação real aparece "**por validar**".
->
-> **Segurança:** nunca coles tokens, ligações à base de dados ou o conteúdo do `.env` em chats, e-mails ou no Git.
+**Ordem (alterada):** A. Preparar o repositório → B. Validar o evento 307 → C. Desenvolvimento local (PostgreSQL local) → **D. Deploy e fecho do M1** (Neon e Railway ficam para o fim do projeto).
 
-Legenda dos computadores: **PC-DEV** = o teu computador de desenvolvimento · **PC-EMPRESA** = o computador da empresa com a impressora.
+> **Honestidade sobre o estado:** este guia foi escrito com base no código entregue e na documentação atual do Prisma, Neon e Railway. **Nada daqui foi executado por mim** num Windows, num Docker, num PostgreSQL real, no Neon ou no Railway (o ambiente de desenvolvimento não tem rede, nem Docker, nem PostgreSQL, nem Windows). O que foi executado e verificado está no relatório final. Onde algo depende de verificação real aparece "**por validar**".
+>
+> **Segurança:** nunca coles tokens, ligações a bases de dados remotas ou o conteúdo do `.env` em chats, e-mails ou no Git. As credenciais do PostgreSQL local (`asvath` / `asvath_dev`) são só locais: a porta só fica aberta em `127.0.0.1`.
+
+Legenda: **PC-DEV** = o teu computador de desenvolvimento · **PC-EMPRESA** = o computador da empresa com a impressora (pode ser o mesmo, se tiver impressora).
 
 ---
 
@@ -21,9 +23,8 @@ cd $HOME\Dev\ASVATH-PRINT-MONITOR
 git log --oneline
 ```
 
-**Deves ver:** uma lista de commits (o zip já traz o histórico Git e o `origin` configurado).
-**Se falhar:** se já tinhas uma pasta do projeto de um passo anterior, renomeia-a antes de extrair.
-**Nota:** os commits foram criados com o autor "Claude". Podes deixá-los assim ou refazer o autor mais tarde.
+**Deves ver:** a lista de commits, incluindo o teu `chore: aprovar scripts de instalacao do prisma e esbuild` e, por cima, os commits novos (PostgreSQL local, escolha do adaptador, testes).
+**Se já tinhas uma pasta do projeto:** renomeia-a antes de extrair. Este zip continua o histórico que já tens.
 
 ### 2. Instalar e testar
 
@@ -33,151 +34,44 @@ npm install
 npm test
 ```
 
-**Deves ver (esperado, por validar):**
-- `node -v` → `v26.x`.
-- `npm install` sem erros; cria `package-lock.json` (será necessário fazer commit dele no passo 4).
-- `npm test` sem falhas. Nos testes do servidor, os 5 testes HTTP (Express) correm pela primeira vez aqui — **nunca foram executados antes**. Fica "skipped" apenas o teste de integração com BD real.
+**Porque tens de voltar a correr `npm install`:** foram acrescentados `@prisma/adapter-pg` e `pg` ao `apps/server/package.json` (necessários para ligar a um PostgreSQL local). O `package-lock.json` entregue **ainda não os inclui** (não consegui gerá-lo sem rede); o `npm install` atualiza-o.
 
-**Se falhar:** cola a saída exata do comando que falhou (sem segredos). Um erro nos testes HTTP é plausível por serem os primeiros a correr com Express real.
+**Deves ver (esperado, por validar):**
+- `npm install` sem erros. Se o npm pedir aprovação de scripts de instalação de algum pacote novo, diz-me qual (os de `prisma`, `@prisma/engines` e `esbuild` já estão aprovados em `allowScripts`, **com a versão fixada**: se o Prisma subir de versão, a chave `prisma@7.10.1` tem de ser atualizada).
+- `npm test` sem falhas. Ficam "skipped" os testes HTTP (Express) **só se** o Express não estiver instalado; com o `npm install` feito devem correr pela primeira vez aqui (nunca foram executados antes). O teste de integração fica "skipped" (corre no passo 12).
+
+Depois:
+
+```powershell
+git add package-lock.json
+git commit -m "chore: atualizar package-lock.json (adapter-pg)"
+```
+
+**Se falhar:** cola a saída exata do comando (sem segredos).
 
 ### 3. Pôr o repositório GitHub privado
 
 GitHub → `asvathtec-creator/Asvath-print` → **Settings** → **General** → **Danger Zone** → **Change repository visibility** → **Make private**.
 
-**Deves ver:** o ícone "Private" junto ao nome do repositório.
-
-### 4. Fazer o push (um único)
+### 4. Fazer o push
 
 ```powershell
 git remote -v
-git add package-lock.json
-git commit -m "chore: package-lock.json"
 git push -u origin main
 ```
 
-**Deves ver:** o Git Credential Manager abre o navegador para iniciares sessão; depois o push termina e o código aparece no GitHub.
-**Se falhar com "rejected":** o repositório remoto não está vazio. Diz-me o que contém antes de forçares seja o que for.
+**Deves ver:** o Git Credential Manager abre o navegador (se necessário) e o código aparece no GitHub.
+**Se falhar com "rejected":** o repositório remoto tem commits que não tens. Diz-me o que contém antes de forçares seja o que for.
 
 ---
 
-## B. Criar a infraestrutura (painéis)
+## B. Validar o evento 307 do Windows (PC-EMPRESA ou outro Windows com impressora)
 
-### 5. Neon: bases de dados de desenvolvimento e de produção
+Este passo condiciona o agente e **não precisa de Neon, Railway, nem de base de dados**: `inspect` e `dry-run` só leem e mostram.
 
-1. https://console.neon.tech → **New Project**.
-2. Cria **dois projetos**: `asvath-print-dev` e `asvath-print-prod` (bases de dados distintas). Escolhe a região mais próxima do Railway (por exemplo Frankfurt, `aws-eu-central-1`; **por validar** qual a melhor para ti).
-3. Em cada projeto, clica em **Connect** e copia as **duas** ligações:
-   - **agrupada (pooled)**: o hostname tem `-pooler` → vai para `DATABASE_URL`;
-   - **direta (unpooled)**: sem `-pooler` → vai para `DIRECT_URL`.
+### 5. Preparar o computador
 
-**Deves ver:** dois URL por projeto, ambos a começar por `postgresql://`.
-
-### 6. `.env` local, migração e verificação (PC-DEV, base de DESENVOLVIMENTO)
-
-```powershell
-copy .env.example .env
-notepad .env
-```
-
-No `.env`, preenche **só** `DATABASE_URL` e `DIRECT_URL` com as ligações do projeto **dev**. Depois:
-
-```powershell
-npm run db:generate
-npm run db:migrate:deploy
-```
-
-**Deves ver (por validar):**
-- `db:generate` a gerar o cliente Prisma em `apps/server/src/generated/prisma`.
-- `db:migrate:deploy` a aplicar a migração `20261126000000_init`.
-
-Confirma as tabelas no Neon → **SQL Editor** (projeto dev):
-
-```sql
-SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1;
-```
-
-**Deves ver:** `Agent`, `Computer`, `PrintJob`, `Printer` e `_prisma_migrations`.
-
-Verificação extra (opcional): `cd apps/server; npx prisma migrate status; cd ../..` → "Database schema is up to date".
-
-**Se falhar:**
-- *"Cannot resolve environment variable / url"* → falta `DIRECT_URL` no `.env`.
-- *Erro de bloqueio (advisory lock / P1002)* → a `DIRECT_URL` está a usar a ligação agrupada; usa a direta (sem `-pooler`).
-- *Erro de sintaxe no SQL da migração* → a migração foi escrita à mão (sem Prisma disponível no desenvolvimento). Cola o erro.
-- *`db:generate` falha a importar* → cola o erro (a configuração do gerador segue a documentação do Prisma 7, mas **não foi executada**).
-
-Teste local do servidor (opcional):
-
-```powershell
-npm run server:dev
-# noutra janela:
-Invoke-RestMethod http://localhost:3000/health
-```
-
-**Deves ver:** `status: ok` e `db: ok`. Para o servidor com Ctrl+C.
-
-### 7. Railway: criar o serviço e publicar
-
-1. https://railway.com → **New Project** → **Deploy from GitHub repo** → autoriza o acesso ao repositório privado `Asvath-print` → escolhe-o.
-2. No serviço, separador **Variables**, adiciona (valores do projeto Neon **prod**):
-
-| Variável | Valor |
-|---|---|
-| `DATABASE_URL` | ligação **agrupada** (prod) |
-| `DIRECT_URL` | ligação **direta** (prod) |
-| `NODE_ENV` | `production` |
-| `RAILPACK_NODE_VERSION` | `26` |
-| `STORE_RAW_EVENT` | `false` |
-| `MAX_BODY_KB` | `256` |
-
-**Não definas `PORT`:** o Railway define-a sozinho.
-
-3. Separador **Settings** do serviço (a configuração faz-se no painel; o `railway.json` está descontinuado e não foi usado):
-
-| Campo | Valor |
-|---|---|
-| Root Directory | (vazio: raiz do repositório, porque é um monorepositório com workspaces; **por validar**) |
-| Build Command | `npm run db:generate` |
-| Pre-deploy Command | `npm run db:migrate:deploy` |
-| Start Command | `npm run server:start` |
-| Healthcheck Path | `/health` |
-| Healthcheck Timeout | `300` |
-
-4. **Settings → Networking → Generate Domain**. Copia o URL `https://....up.railway.app`.
-5. Faz **Deploy** (ou espera pelo automático) e verifica:
-
-```powershell
-Invoke-RestMethod https://O-TEU-SERVICO.up.railway.app/health
-```
-
-**Deves ver:** `status: ok`, `db: ok`.
-**Logs:** serviço → **Deployments** → deploy atual → **View logs** (separadores de build, pre-deploy e runtime).
-**Se falhar:** copia as últimas linhas do log (sem segredos). Causas prováveis: variável em falta (o servidor imprime "Configuração inválida" e diz qual), Node numa versão antiga (confirma `RAILPACK_NODE_VERSION`), comando de build/pre-deploy mal escrito.
-
-### 8. Criar o token do agente (produção)
-
-O agente do PC-EMPRESA tem de existir na base de dados **prod**. No PC-DEV, só nesta janela do PowerShell (não grava nada no `.env`):
-
-```powershell
-$env:DATABASE_URL = "COLA-AQUI-A-LIGACAO-AGRUPADA-PROD"
-npm run agent:create -- --hostname NOME-DO-PC --name "PC Gráfica - Balcão"
-Remove-Item Env:DATABASE_URL
-```
-
-`NOME-DO-PC` tem de ser o nome real do computador da empresa (corre `hostname` lá para o confirmar).
-
-**Deves ver:** "Computador criado", "Agente criado" e uma linha `asv_...` (o **token**, mostrado uma única vez).
-**Guarda o token já** num gestor de palavras-passe. Se o perderes, cria outro agente (o anterior pode ser desativado na BD).
-**Se falhar:** "Configuração inválida" → a variável não ficou definida; repete o comando na mesma janela.
-
----
-
-## C. Validar os eventos no computador da empresa (PC-EMPRESA)
-
-### 9. Instalar e configurar o agente
-
-1. Instala **Node.js 26 (LTS)** (https://nodejs.org) e **Git**.
-2. Obtém o projeto (inicia sessão no GitHub quando pedido):
+Instala **Node.js 26 (LTS)** (https://nodejs.org) e **Git**. Obtém o projeto (se for outro computador, inicia sessão no GitHub quando pedido):
 
 ```powershell
 mkdir C:\ASVATH -Force
@@ -189,16 +83,9 @@ npm install -w apps/agent -w shared
 
 *(Se o `npm install -w ...` der erro, usa `npm install`; é mais pesado mas equivalente. **Por validar**.)*
 
-3. Configura o agente:
+Se estiveres no PC-DEV, já tens o projeto e podes saltar para o passo 6.
 
-```powershell
-copy apps\agent\.env.example apps\agent\.env
-notepad apps\agent\.env
-```
-
-Preenche `AGENT_BACKEND_URL` (o URL do Railway), `AGENT_TOKEN` (do passo 8) e `AGENT_HOSTNAME` (o nome do PC, igual ao do passo 8). **Este computador não precisa de `DATABASE_URL`.**
-
-### 10. Verificar/ativar o registo e imprimir um teste
+### 6. Verificar/ativar o registo e imprimir um teste
 
 ```powershell
 npm run agent:check-log
@@ -211,13 +98,13 @@ cd C:\ASVATH\Asvath-print
 npm run agent:check-log -- --enable
 ```
 
-Depois imprime um documento de teste na impressora real (por exemplo: Definições → Impressoras e scanners → a impressora → **Imprimir página de teste**, ou um PDF).
+Depois imprime um documento de teste na impressora real (Definições → Impressoras e scanners → a impressora → **Imprimir página de teste**, ou um PDF). Faz também uma impressão com **mais de uma página** e outra com **várias cópias**, para veres que campos vêm.
 
-> **Plano B (sem acesso ao PC-EMPRESA):** num Windows de teste, imprime para a impressora virtual **Microsoft Print to PDF**. Isto valida o agente e o caminho até à BD, mas **não prova** que as impressoras reais da ASVATH geram o evento 307, nem que trazem páginas, tamanho ou utilizador, nem o comportamento com impressoras de rede ou outros utilizadores. O M1 exige impressões reais da empresa.
+> **Plano B (sem acesso ao PC-EMPRESA):** imprime para a impressora virtual **Microsoft Print to PDF**. Valida o agente e o caminho até à base de dados, mas **não prova** que as impressoras reais da ASVATH geram o evento 307, nem que trazem páginas, tamanho ou utilizador, nem o comportamento com impressoras de rede ou outros utilizadores. O M1 exige impressões reais da empresa.
 
 **Se "Registo não encontrado":** diz-me a versão do Windows e cola a mensagem.
 
-### 11. Inspecionar e fazer o dry-run
+### 7. Inspecionar e fazer o dry-run
 
 ```powershell
 npm run agent:inspect
@@ -228,83 +115,252 @@ npm run agent:dry-run
 - Impressoras instaladas, utilizador atual e os eventos 307 com **todas as propriedades e o seu índice**.
 - A tabela de autovalidação (campo → índice → OK / suspeito / não encontrado).
 - Um ficheiro em `docs\private\inspect-...json` (fora do Git).
-- No dry-run, os eventos normalizados em JSON e **nada enviado**.
+- No dry-run, os eventos normalizados e **nada enviado**.
 
-Preenche `docs\fase1-validacao-eventos.md` com o que viste (por computador e impressora).
+Preenche `docs\fase1-validacao-eventos.md` (por computador e impressora).
 
-### 12. Ponto de decisão
+### 8. Ponto de decisão
 
-- Se a autovalidação mostrar **OK** nos campos obrigatórios (`printerName`, `documentName`, `sizeBytes`, `pages`) → segue para o passo 13.
-- Se mostrar **suspeito** ou **não encontrado** → envia-me o JSON de `docs\private` e a tabela. Só o ficheiro `apps/agent/src/eventMapping.js` será ajustado. Depois repete o passo 11.
+- Campos obrigatórios (`printerName`, `documentName`, `sizeBytes`, `pages`) em **OK** → segue para C.
+- **suspeito** ou **não encontrado** → envia-me o JSON de `docs\private` e a tabela. Só `apps/agent/src/eventMapping.js` será ajustado. Depois repete o passo 7.
 
-O agente **recusa enviar** enquanto os campos obrigatórios não forem OK (aparece "mapeamento ... NÃO VALIDADO" no log).
-
-> Nota: se `windowsUser` aparecer "não encontrado", pode simplesmente não ter havido nenhum evento do utilizador atual; imprime com esse utilizador. Esse campo não bloqueia o envio.
+O agente **recusa enviar** enquanto os campos obrigatórios não forem OK. Se `windowsUser` aparecer "não encontrado", pode não ter havido evento do utilizador atual: imprime com esse utilizador (esse campo não bloqueia o envio).
 
 ---
 
-## D. Ligação ponta a ponta e testes reais
+## C. Desenvolvimento local (PC-DEV): PostgreSQL local
 
-### 13. Correr o agente contra o backend publicado
+Tudo corre no teu computador: PostgreSQL local, backend em `http://localhost:3000` e agente a enviar para lá. Não precisas de Neon nem de Railway.
+
+### 9. Instalar o PostgreSQL local
+
+**Recomendado: Docker Desktop + `docker-compose`.** É um só comando para arrancar e outro para apagar tudo e recomeçar.
+
+1. Instala o **Docker Desktop** (https://www.docker.com/products/docker-desktop). No Windows 10 precisa de WSL 2 e de virtualização ativa na BIOS; o instalador guia-te (pode pedir reinício). Confirma a licença para a tua empresa. **Por validar na tua máquina.**
+2. Confirma:
+
+```powershell
+docker --version
+docker compose version
+```
+
+**Alternativa sem Docker (9B): PostgreSQL nativo.** Usa-a se o Docker Desktop não correr no teu computador.
+
+1. Instala o PostgreSQL 16 ou 17 (https://www.postgresql.org/download/windows/), com a palavra-passe do utilizador `postgres` à tua escolha e porta **5432**.
+2. Cria o utilizador e as bases de dados (pede a palavra-passe do `postgres`; ajusta o número da versão no caminho):
+
+```powershell
+cd $HOME\Dev\ASVATH-PRINT-MONITOR
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -f scripts\local-db\create-local-db.sql
+```
+
+3. Nos passos seguintes ignora os comandos `npm run db:up/db:down/db:reset` (são só do Docker).
+
+### 10. Configurar o `.env`
+
+```powershell
+copy .env.example .env
+```
+
+O `.env.example` já traz os URL **locais** (`127.0.0.1:5432`, utilizador `asvath`, bases `asvath_print_dev` e `asvath_print_test`). Não precisas de editar nada. Se já tinhas um `.env` da versão anterior (com `DATABASE_URL=` vazio), apaga-o e copia de novo.
+
+### 11. Arrancar o PostgreSQL (só Docker)
+
+```powershell
+npm run db:up
+```
+
+**Deves ver (por validar):** o contentor `asvath-print-db` a ficar "healthy" (o comando só termina quando está pronto). Para ver: `docker ps`.
+**Se falhar:** *porta 5432 ocupada* → tens outro PostgreSQL a correr; pára-o ou usa a alternativa nativa. *Docker não responde* → abre o Docker Desktop e espera que fique a verde.
+
+### 12. Validar a migração e a camada Prisma contra o PostgreSQL real (o passo mais importante)
+
+```powershell
+npm run db:verify
+```
+
+Este comando usa **só a base de testes** (`asvath_print_test`) e faz, por ordem: (1) gera o cliente Prisma; (2) aplica a migração inicial (`migrate deploy`); (3) confirma que o `schema.prisma` e a base de dados coincidem (`migrate diff --exit-code`); (4) corre o teste de integração (estrutura real das tabelas, idempotência, corridas simultâneas, `BigInt`, acentos, JSON, chaves únicas e chaves estrangeiras).
+
+**Deves ver:** os 4 passos a passar e no fim `VERIFICAÇÃO COMPLETA: OK`.
+
+**Se falhar — cola-me o resultado completo.** Pontos conhecidos por validar, porque nunca correram:
+- *Passo 1:* se o `prisma generate` falhar ou o cliente não importar, é a configuração do gerador (Prisma 7).
+- *Passo 2:* erro de sintaxe SQL → a migração foi escrita à mão e **não foi validada em PostgreSQL**; será corrigida a partir do teu resultado. (O teste estático do schema contra a migração passa, mas não substitui isto.)
+- *Passo 3:* código 2 → a base de dados difere do schema.
+- *Passo 4:* o teste `violação de chave única real é reconhecida` diz-me se o erro do adaptador tem o formato esperado; o `corrida: 25 pedidos simultâneos` valida a idempotência com PostgreSQL real.
+- Se o `tsx --test` não funcionar com o cliente gerado, diz-me: há alternativa.
+
+### 13. Aplicar a migração à base de desenvolvimento e ver as tabelas
+
+```powershell
+npm run db:migrate:deploy
+```
+
+Para ver as tabelas:
+
+```powershell
+npm run db:studio
+```
+
+(abre o Prisma Studio no navegador), ou, só com Docker:
+
+```powershell
+docker exec -it asvath-print-db psql -U asvath -d asvath_print_dev -c "\dt"
+```
+
+**Deves ver:** `Agent`, `Computer`, `PrintJob`, `Printer` e `_prisma_migrations`.
+
+### 14. Arrancar o backend local
+
+```powershell
+npm run server:dev
+```
+
+Noutra janela:
+
+```powershell
+Invoke-RestMethod http://localhost:3000/health
+```
+
+**Deves ver:** `status: ok` e `db: ok`. Mantém a janela do servidor aberta.
+
+### 15. Criar o agente local
+
+```powershell
+npm run agent:create -- --hostname NOME-DO-PC --name "PC local de teste"
+```
+
+`NOME-DO-PC` é o nome do computador onde o agente vai correr (`hostname`). Guarda o token que aparece (só é mostrado uma vez).
+
+### 16. Correr o agente contra o backend local
+
+Cria `apps\agent\.env` a partir de `apps\agent\.env.example` e preenche:
+
+```
+AGENT_BACKEND_URL=http://localhost:3000
+AGENT_TOKEN=<o token do passo 15>
+AGENT_HOSTNAME=NOME-DO-PC
+```
+
+(O `http` só é aceite para `localhost`; com um URL remoto o agente exige HTTPS.) Depois:
 
 ```powershell
 npm run agent:start
 ```
 
-**Deves ver:** "agente iniciado", depois "ciclo concluído" com `created` ≥ 1 (na primeira execução envia as últimas 24 h de impressões). Deixa a janela aberta. O log fica em `apps\agent\logs\agent.log`.
-
-Confirma na BD **prod** (Neon → SQL Editor) com a consulta de `docs\fase1-testes-impressao.md`.
-
-Se aparecer "credencial recusada (401/403)": token errado/agente inativo. Se aparecer erro de configuração: confirma o `AGENT_BACKEND_URL`.
-
-### 14. Executar os testes de impressão (cenários 1 a 11)
-
-Segue `docs\fase1-testes-impressao.md` e regista cada resultado. Comandos úteis:
-
-**Teste 9: payload inválido** (esperado `400`, nenhum registo novo):
+**Deves ver:** "agente iniciado" e, depois, "ciclo concluído" com `created` ≥ 1 (a primeira execução envia as últimas 24 h de impressões). Confirma na base de dados local:
 
 ```powershell
-Set-Content payload.json '{"eventKey":"NOME-DO-PC:1:1"}'
-curl.exe -i -X POST "https://O-TEU-SERVICO.up.railway.app/api/v1/events/print-jobs" -H "Authorization: Bearer COLA-O-TOKEN" -H "Content-Type: application/json" --data-binary "@payload.json"
-Remove-Item payload.json
+Get-Content scripts\local-db\ultimas-impressoes.sql | docker exec -i asvath-print-db psql -U asvath -d asvath_print_dev
 ```
 
-**Teste 8: token inválido** (esperado `401`):
+(nativo: `& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U asvath -d asvath_print_dev -f scripts\local-db\ultimas-impressoes.sql`)
+
+**Deves ver:** as impressões, e `eventkeys_duplicados = 0`.
+
+### 17. Testes de impressão em local
+
+Segue `docs\fase1-testes-impressao.md` para os cenários 1 a 10 contra o backend local (o 11 e as impressoras reais da empresa ficam para a secção D). Notas:
+- **Teste 7** (reenvio): pára o agente, baixa `lastRecordId` em `apps\agent\state\state.json`, arranca; o log mostra `duplicate` e a contagem não aumenta.
+- **Teste 8** (token inválido): altera o último carácter do `AGENT_TOKEN`; o log mostra "credencial recusada".
+- **Teste 9** (payload inválido): `Set-Content payload.json '{"eventKey":"NOME-DO-PC:1:1"}'` e `curl.exe -i -X POST http://localhost:3000/api/v1/events/print-jobs -H "Authorization: Bearer <token>" -H "Content-Type: application/json" --data-binary "@payload.json"` → `400`.
+- **Teste 10** (backend em baixo): pára o `server:dev`, imprime, volta a arrancar; o evento chega no ciclo seguinte, sem duplicar.
+
+Recomeçar do zero (Docker): `npm run db:reset` (apaga **todos** os dados locais) e repete os passos 13 e 15.
+
+**Resultado esperado desta secção:** a Fase 1 funciona ponta a ponta no teu computador. **Isto não fecha o M1** (exige Neon, Railway e impressões reais da empresa).
+
+---
+
+## D. Deploy e fecho do M1 (no fim do projeto)
+
+Só nesta secção entram o Neon e o Railway. Como o desenvolvimento é local, precisas de **um** projeto Neon (produção).
+
+### 18. Neon (produção)
+
+1. https://console.neon.tech → **New Project** → `asvath-print-prod` (região perto do Railway, por exemplo Frankfurt; **por validar**).
+2. **Connect** → copia as duas ligações: **agrupada (pooled)** (hostname com `-pooler`) e **direta** (sem `-pooler`).
+
+**Nota sobre o driver:** para hosts `*.neon.tech` o servidor usa automaticamente o adaptador do Neon (`@prisma/adapter-neon`); para o PostgreSQL local usa `@prisma/adapter-pg`. O caminho do Neon **nunca foi testado**. Se houver erro de ligação no deploy, define `DB_ADAPTER=pg` no Railway (e diz-me o erro).
+
+### 19. Railway: criar o serviço e publicar
+
+1. https://railway.com → **New Project** → **Deploy from GitHub repo** → autoriza o repositório privado `Asvath-print`.
+2. **Variables** do serviço:
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | ligação **agrupada** do Neon (prod) |
+| `DIRECT_URL` | ligação **direta** do Neon (prod) |
+| `NODE_ENV` | `production` |
+| `RAILPACK_NODE_VERSION` | `26` |
+| `STORE_RAW_EVENT` | `false` |
+| `MAX_BODY_KB` | `256` |
+
+**Não definas `PORT`** (o Railway define-a).
+
+3. **Settings** do serviço (o `railway.json` está descontinuado e não foi usado):
+
+| Campo | Valor |
+|---|---|
+| Root Directory | (vazio: raiz do repositório; **por validar**) |
+| Build Command | `npm run db:generate` |
+| Pre-deploy Command | `npm run db:migrate:deploy` |
+| Start Command | `npm run server:start` |
+| Healthcheck Path | `/health` |
+| Healthcheck Timeout | `300` |
+
+4. **Settings → Networking → Generate Domain**. Verifica:
 
 ```powershell
-curl.exe -i -X POST "https://O-TEU-SERVICO.up.railway.app/api/v1/events/print-jobs" -H "Authorization: Bearer asv_tokenerrado" -H "Content-Type: application/json" --data-binary "[]"
+Invoke-RestMethod https://O-TEU-SERVICO.up.railway.app/health
 ```
 
-**Teste 8 (agente inativo):** no SQL Editor do Neon, `UPDATE "Agent" SET "active" = false WHERE "computerId" = (SELECT "id" FROM "Computer" WHERE "hostname" = 'NOME-DO-PC');` e **repõe** com `true` no fim.
+**Deves ver:** `status: ok`, `db: ok`. Logs: **Deployments** → deploy atual → **View logs**.
+**Se falhar:** copia as últimas linhas do log (sem segredos). Causas prováveis: variável em falta ("Configuração inválida"), Node antigo (confirma `RAILPACK_NODE_VERSION`), comando de build/pre-deploy, ou o driver do Neon (ver passo 18).
 
-**Teste 7 (reenvio do mesmo evento):** pára o agente (Ctrl+C), abre `apps\agent\state\state.json`, baixa `lastRecordId` em 1 ou 2, grava e arranca de novo. No log deve aparecer `duplicate` ≥ 1 e o número de registos na BD **não aumenta**.
+### 20. Criar o token do agente (produção)
 
-**Teste 10 (backend indisponível):** desliga a rede, imprime, vê o erro no log ("envio falhou"), religa a rede e confirma que o evento chega no ciclo seguinte, sem duplicar.
-
-### 15. Verificação automática do M1 (PC-DEV)
+No PC-DEV, só nesta janela (não grava nada no `.env`; a variável da sessão tem prioridade sobre o `.env`):
 
 ```powershell
-$env:DATABASE_URL = "COLA-AQUI-A-LIGACAO-AGRUPADA-PROD"
+$env:DATABASE_URL = "COLA-AQUI-A-LIGACAO-AGRUPADA-DO-NEON"
+npm run agent:create -- --hostname NOME-DO-PC --name "PC Gráfica - Balcão"
+Remove-Item Env:DATABASE_URL
+```
+
+`NOME-DO-PC` = nome real do computador da empresa (`hostname`). Guarda o token num gestor de palavras-passe (só aparece uma vez).
+
+### 21. Agente no PC-EMPRESA contra o backend publicado
+
+Em `apps\agent\.env` do PC-EMPRESA: `AGENT_BACKEND_URL=https://O-TEU-SERVICO.up.railway.app`, `AGENT_TOKEN`, `AGENT_HOSTNAME`. **Este computador não precisa de `DATABASE_URL`.**
+
+```powershell
+npm run agent:start
+```
+
+**Deves ver:** "ciclo concluído" com `created` ≥ 1. Confirma no **Neon → SQL Editor** com o conteúdo de `scripts\local-db\ultimas-impressoes.sql`.
+
+### 22. Testes de impressão reais (cenários 1 a 11)
+
+Repete em produção, com as impressoras reais da empresa, os cenários de `docs\fase1-testes-impressao.md` (incluindo o 11: Windows 10 e Windows 11) e regista os resultados. O 8 (agente inativo) faz-se no SQL Editor do Neon: `UPDATE "Agent" SET "active" = false WHERE "computerId" = (SELECT "id" FROM "Computer" WHERE "hostname" = 'NOME-DO-PC');` e **repõe** `true` no fim.
+
+### 23. Verificação automática do M1 (PC-DEV)
+
+```powershell
+$env:DATABASE_URL = "COLA-AQUI-A-LIGACAO-AGRUPADA-DO-NEON"
 $env:M1_BACKEND_URL = "https://O-TEU-SERVICO.up.railway.app"
 npm run m1:check
 Remove-Item Env:DATABASE_URL, Env:M1_BACKEND_URL
 ```
 
-**Deves ver:** uma tabela com `/health`, computadores, agentes ativos, impressões gravadas e duplicados (esperado 0); o resumo é escrito em `docs\FASE1-FECHO.md`.
+**Deves ver:** `/health`, computadores, agentes ativos, impressões gravadas e duplicados (esperado 0). O resumo é escrito em `docs\FASE1-FECHO.md`.
 
----
+### 24. Limitações e aprovação da direção
 
-## E. Fecho
+Preenche as limitações (por impressora e por Windows) em `docs\fase1-validacao-eventos.md`, `docs\fase1-testes-impressao.md` e `docs\FASE1-FECHO.md`. Apresenta o `docs\FASE1-FECHO.md` à direção; se aprovar, avança-se para a Fase 2.
 
-### 16. Limitações
-
-Preenche as limitações observadas (por impressora e por Windows) em `docs\fase1-validacao-eventos.md`, `docs\fase1-testes-impressao.md` e `docs\FASE1-FECHO.md`.
-
-### 17. Aprovação da direção
-
-Apresenta `docs\FASE1-FECHO.md` à direção. Se aprovar, avança-se para a Fase 2.
-
-### 18. Guardar o trabalho no GitHub
+### 25. Guardar o trabalho
 
 ```powershell
 git add docs
@@ -312,4 +368,4 @@ git commit -m "docs: resultados da validação e dos testes da Fase 1"
 git push
 ```
 
-Não faças commit de `docs\private\` (já está ignorado) nem de ficheiros `.env`.
+Não faças commit de `docs\private\` (já ignorado) nem de ficheiros `.env`.

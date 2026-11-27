@@ -6,7 +6,7 @@ Lê os eventos **Event ID 307** de `Microsoft-Windows-PrintService/Operational`,
 Windows 10 ou 11 · Node.js ≥ 26 · PowerShell (`powershell.exe`, incluído no Windows) · registo de impressão ativo (ver `npm run agent:check-log`).
 
 ## Configuração (`apps/agent/.env`, a partir de `.env.example`)
-`AGENT_BACKEND_URL` (HTTPS), `AGENT_TOKEN`, `AGENT_HOSTNAME` (igual ao `--hostname` do `agent:create`), `AGENT_POLL_INTERVAL_SECONDS` (30), `AGENT_INITIAL_BACKFILL_HOURS` (24), `AGENT_BATCH_SIZE` (50). O `.env` não vai para o Git.
+`AGENT_BACKEND_URL` (HTTPS; `http://localhost:3000` só para testes locais), `AGENT_TOKEN`, `AGENT_HOSTNAME` (igual ao `--hostname` do `agent:create`), `AGENT_POLL_INTERVAL_SECONDS` (30), `AGENT_INITIAL_BACKFILL_HOURS` (24), `AGENT_BATCH_SIZE` (50). O `.env` não vai para o Git.
 
 ## Comandos (na raiz do repositório)
 | Comando | Função |

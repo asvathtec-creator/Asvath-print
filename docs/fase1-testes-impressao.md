@@ -2,9 +2,11 @@
 
 > **Nenhum teste foi executado.** Todos os estados estão "por executar". Um teste só passa a "aprovado" com o resultado real preenchido por ti.
 
-Pré-requisitos: backend no Railway com `GET /health` ok · agente criado (`agent:create`) e configurado · mapeamento do evento 307 validado (ver `fase1-validacao-eventos.md`) · `npm run agent:start` a correr no computador.
+**Dois ambientes:** (1) **local** (backend em `http://localhost:3000` e PostgreSQL local, no teu computador; guia, secção C) para ensaiar os cenários 1 a 10; (2) **produção** (Railway + Neon, impressoras reais da empresa; guia, secção D), onde os cenários têm de ser repetidos e onde se faz o 11. **O M1 só conta com o registo em produção.** Na tabela de registo, indica o ambiente nas observações.
 
-Como confirmar um registo: Neon → SQL Editor:
+Pré-requisitos (produção): backend no Railway com `GET /health` ok · agente criado (`agent:create`) e configurado · mapeamento do evento 307 validado (ver `fase1-validacao-eventos.md`) · `npm run agent:start` a correr no computador.
+
+Como confirmar um registo (Neon → SQL Editor, ou `scripts/local-db/ultimas-impressoes.sql` na base local):
 
 ```sql
 SELECT j."printedAt", c."hostname", p."name" AS impressora, j."documentName", j."windowsUser", j."pages", j."copies", j."sizeBytes"

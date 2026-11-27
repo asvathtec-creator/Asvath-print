@@ -30,7 +30,8 @@ O sistema acompanha apenas trabalhos enviados através do sistema de impressão 
 - Windows 10 ou 11 (agente) e PowerShell
 - Node.js 26 ou superior (`node -v`)
 - Git
-- Conta no GitHub, Railway e Neon (a partir do Passo 1.2)
+- Docker Desktop (PostgreSQL local, recomendado) **ou** PostgreSQL instalado no Windows
+- Conta no GitHub. Neon e Railway só são precisos no fim do projeto (secção D do guia)
 
 ## Como começar
 
@@ -39,6 +40,11 @@ git clone https://github.com/asvathtec-creator/Asvath-print.git
 cd Asvath-print
 npm install
 npm test
+copy .env.example .env      # já traz os URL do PostgreSQL local
+npm run db:up               # PostgreSQL local em Docker
+npm run db:verify           # valida a migração e a camada Prisma na base de TESTES
+npm run db:migrate:deploy   # aplica a migração à base de desenvolvimento
+npm run server:dev
 ```
 
 O guia completo (Neon, Railway, agente, testes reais) está em [`docs/FASE1-TAREFAS-DO-UTILIZADOR.md`](docs/FASE1-TAREFAS-DO-UTILIZADOR.md).
@@ -48,6 +54,10 @@ O guia completo (Neon, Railway, agente, testes reais) está em [`docs/FASE1-TARE
 | Comando | O que faz |
 |---|---|
 | `npm test` | Todos os testes automáticos |
+| `npm run db:up` / `db:down` / `db:reset` / `db:logs` | PostgreSQL local (docker-compose). `db:reset` apaga todos os dados locais |
+| `npm run db:verify` | Aplica a migração à base de **testes**, confere o desvio schema/BD e corre o teste de integração |
+| `npm run db:diff` | `prisma migrate diff --exit-code` (schema vs base de dados do `DIRECT_URL`) |
+| `npm run test:integration` | Só o teste de integração (precisa de `DATABASE_URL_TEST`) |
 | `npm run db:generate` | Gera o cliente Prisma |
 | `npm run db:migrate:deploy` | Aplica as migrações no Neon (ligação direta) |
 | `npm run db:studio` | Prisma Studio |
@@ -65,7 +75,8 @@ O guia completo (Neon, Railway, agente, testes reais) está em [`docs/FASE1-TARE
 |---|---|---|
 | `express`, `helmet` | server | Aprovadas na stack |
 | `prisma`, `@prisma/client` | server | Aprovadas (ORM e migrações) |
-| `@prisma/adapter-neon` | server | Prisma 7 exige driver adapter; é o indicado pelo Neon |
+| `@prisma/adapter-neon` | server | Driver adapter para o Neon (produção), o indicado pela documentação do Neon |
+| `@prisma/adapter-pg`, `pg` | server | Driver adapter para o PostgreSQL local (o do Neon não liga a um PostgreSQL normal) |
 | `tsx` | raiz e server | Executa o cliente Prisma 7 (gerado em TypeScript) a partir de JavaScript |
 
 Sem `zod` (validação própria em `shared/`) e sem `dotenv` (usa-se `process.loadEnvFile`). Decisões completas em [`docs/decisoes-fase1.md`](docs/decisoes-fase1.md).
