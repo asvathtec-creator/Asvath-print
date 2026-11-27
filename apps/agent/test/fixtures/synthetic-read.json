@@ -1,0 +1,160 @@
+{
+  "_AVISO": "FIXTURE SINTETICA criada para testes automaticos. NAO e um evento real do Windows.",
+  "ok": true,
+  "computerName": "PC-SINTETICO",
+  "currentUser": "utilizador.teste",
+  "currentDomain": "PC-SINTETICO",
+  "osVersion": "SINTETICO",
+  "psVersion": "5.1-sintetico",
+  "printers": [
+    "Impressora Sintética A",
+    "Impressora Sintética B"
+  ],
+  "logLatestRecordId": 105,
+  "events": [
+    {
+      "recordId": 101,
+      "timeCreated": "2026-01-01T10:00:00.1234567Z",
+      "eventId": 307,
+      "message": "SINTETICO: Document 1010, Relatório de Vendas.pdf owned by utilizador.teste was printed on Impressora Sintética A.",
+      "properties": [
+        {
+          "index": 0,
+          "type": "UInt32",
+          "value": 1010
+        },
+        {
+          "index": 1,
+          "type": "String",
+          "value": "Relatório de Vendas.pdf"
+        },
+        {
+          "index": 2,
+          "type": "String",
+          "value": "utilizador.teste"
+        },
+        {
+          "index": 3,
+          "type": "String",
+          "value": "\\\\PC-SINTETICO"
+        },
+        {
+          "index": 4,
+          "type": "String",
+          "value": "Impressora Sintética A"
+        },
+        {
+          "index": 5,
+          "type": "String",
+          "value": "USB001"
+        },
+        {
+          "index": 6,
+          "type": "UInt32",
+          "value": 12345
+        },
+        {
+          "index": 7,
+          "type": "UInt32",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "recordId": 102,
+      "timeCreated": "2026-01-01T10:05:00.0000000Z",
+      "eventId": 307,
+      "message": "SINTETICO: Document 1020, Orçamento Café.docx owned by utilizador.teste was printed on Impressora Sintética A.",
+      "properties": [
+        {
+          "index": 0,
+          "type": "UInt32",
+          "value": 1020
+        },
+        {
+          "index": 1,
+          "type": "String",
+          "value": "Orçamento Café.docx"
+        },
+        {
+          "index": 2,
+          "type": "String",
+          "value": "utilizador.teste"
+        },
+        {
+          "index": 3,
+          "type": "String",
+          "value": "\\\\PC-SINTETICO"
+        },
+        {
+          "index": 4,
+          "type": "String",
+          "value": "Impressora Sintética A"
+        },
+        {
+          "index": 5,
+          "type": "String",
+          "value": "USB001"
+        },
+        {
+          "index": 6,
+          "type": "UInt32",
+          "value": 2048
+        },
+        {
+          "index": 7,
+          "type": "UInt32",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "recordId": 103,
+      "timeCreated": "2026-01-01T10:10:00.0000000Z",
+      "eventId": 307,
+      "message": "SINTETICO: Document 1030, Cartaz.png owned by outro.utilizador was printed on Impressora Sintética B.",
+      "properties": [
+        {
+          "index": 0,
+          "type": "UInt32",
+          "value": 1030
+        },
+        {
+          "index": 1,
+          "type": "String",
+          "value": "Cartaz.png"
+        },
+        {
+          "index": 2,
+          "type": "String",
+          "value": "outro.utilizador"
+        },
+        {
+          "index": 3,
+          "type": "String",
+          "value": "\\\\PC-SINTETICO"
+        },
+        {
+          "index": 4,
+          "type": "String",
+          "value": "Impressora Sintética B"
+        },
+        {
+          "index": 5,
+          "type": "String",
+          "value": "USB001"
+        },
+        {
+          "index": 6,
+          "type": "UInt32",
+          "value": 5000000
+        },
+        {
+          "index": 7,
+          "type": "UInt32",
+          "value": 2
+        }
+      ]
+    }
+  ]
+}

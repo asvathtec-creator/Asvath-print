@@ -1,0 +1,16 @@
+{
+  "name": "@asvath/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dry-run": "node src/index.js --dry-run",
+    "inspect": "node src/index.js --inspect",
+    "check-log": "node src/checkLog.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@asvath/shared": "*"
+  }
+}
