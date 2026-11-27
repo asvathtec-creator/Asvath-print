@@ -1,0 +1,24 @@
+{
+  "name": "@asvath/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.js",
+    "start": "tsx src/index.js",
+    "test": "node --test",
+    "db:generate": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "agent:create": "tsx src/cli/createAgent.js"
+  },
+  "dependencies": {
+    "@asvath/shared": "*",
+    "@prisma/adapter-neon": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "express": "^5.1.0",
+    "helmet": "^8.0.0",
+    "prisma": "^7.0.0",
+    "tsx": "^4.19.0"
+  }
+}

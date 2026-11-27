@@ -1,0 +1,79 @@
+// ASVATH Print Monitor - esquema inicial (Fase 1).
+// Prisma 7: o URL da base de dados está em prisma.config.ts (migrações, ligação direta)
+// e em DATABASE_URL (aplicação, ligação agrupada, via adaptador @prisma/adapter-neon).
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Computer {
+  id        String   @id @default(uuid())
+  hostname  String   @unique
+  createdAt DateTime @default(now())
+
+  agents    Agent[]
+  printers  Printer[]
+  printJobs PrintJob[]
+}
+
+model Agent {
+  id         String    @id @default(uuid())
+  computerId String
+  name       String
+  // Hash SHA-256 do token. O token nunca é guardado.
+  tokenHash  String    @unique
+  active     Boolean   @default(true)
+  lastSeenAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  computer  Computer   @relation(fields: [computerId], references: [id])
+  printJobs PrintJob[]
+}
+
+model Printer {
+  id         String   @id @default(uuid())
+  computerId String
+  name       String
+  createdAt  DateTime @default(now())
+
+  computer  Computer   @relation(fields: [computerId], references: [id])
+  printJobs PrintJob[]
+
+  @@unique([computerId, name])
+}
+
+model PrintJob {
+  id           String   @id @default(uuid())
+  // Identificador estável do evento (idempotência). Formato: HOSTNAME:RECORDID:SEGUNDOS
+  eventKey     String   @unique
+  agentId      String
+  computerId   String
+  printerId    String
+  windowsUser  String?
+  documentName String
+  pages        Int?
+  copies       Int?
+  // BigInt: trabalhos de grande formato podem passar os 2 GB.
+  sizeBytes    BigInt?
+  status       String
+  printedAt    DateTime
+  receivedAt   DateTime @default(now())
+  // Só para validação nesta fase; desligado por omissão (STORE_RAW_EVENT).
+  rawEvent     Json?
+
+  agent    Agent    @relation(fields: [agentId], references: [id])
+  computer Computer @relation(fields: [computerId], references: [id])
+  printer  Printer  @relation(fields: [printerId], references: [id])
+
+  @@index([printedAt])
+  @@index([computerId, printedAt])
+}
