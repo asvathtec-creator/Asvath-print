@@ -1,0 +1,30 @@
+# PostgreSQL LOCAL para desenvolvimento (Fase 1). Não é o Neon e não é para produção.
+#   npm run db:up      arranca (e espera até estar pronto)
+#   npm run db:down    pára (os dados ficam guardados)
+#   npm run db:reset   apaga TUDO e recria (bases de dados vazias)
+# As credenciais abaixo são apenas locais: a porta só está exposta em 127.0.0.1 (nunca na rede).
+name: asvath-print
+
+services:
+  db:
+    image: postgres:17
+    container_name: asvath-print-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: asvath
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-asvath_dev}
+      POSTGRES_DB: asvath_print_dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - asvath_pgdata:/var/lib/postgresql/data
+      # Corre só na primeira criação do volume: cria a base de dados de testes.
+      - ./docker/postgres-init/01-create-test-db.sql:/docker-entrypoint-initdb.d/01-create-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U asvath -d asvath_print_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  asvath_pgdata:
