@@ -1,0 +1,32 @@
+# Dependências
+node_modules/
+
+# Segredos e configuração local (só o exemplo vai para o Git)
+.env
+.env.*
+!.env.example
+
+# Cliente Prisma gerado (gera-se com: npm run db:generate)
+apps/server/src/generated/
+
+# Estado local, logs e relatórios do agente
+apps/agent/state/
+apps/agent/*.state.json
+apps/agent/logs/
+apps/agent/reports/
+*.log
+logs/
+
+# Relatórios de inspeção com dados reais (nomes de documentos e utilizadores)
+docs/private/
+
+# Artefactos de build e testes
+dist/
+build/
+coverage/
+
+# Sistema e editores
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
