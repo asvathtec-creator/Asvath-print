@@ -1,5 +1,14 @@
 // Repositório sobre o Prisma. Recebe o cliente por parâmetro (facilita testes).
-const isUniqueViolation = (error) => error?.code === 'P2002';
+// Violação de chave única. O Prisma devolve P2002; com driver adapters a causa pode vir aninhada
+// (código 23505 do PostgreSQL). Aceitam-se as duas formas e a mensagem, para não depender de um só caminho.
+export function isUniqueViolation(error) {
+  if (!error) return false;
+  if (error.code === 'P2002') return true;
+  const meta = error.meta ?? {};
+  const cause = meta.driverAdapterError?.cause ?? error.cause ?? {};
+  if (cause.kind === 'UniqueConstraintViolation' || cause.originalCode === '23505' || cause.code === '23505') return true;
+  return typeof error.message === 'string' && /unique constraint/i.test(error.message);
+}
 
 export function createPrismaRepository(db) {
   async function upsertPrinter(computerId, name) {
