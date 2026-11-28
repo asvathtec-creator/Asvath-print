@@ -3,7 +3,8 @@
 // Escreve o resumo em docs/FASE1-FECHO.md (entre os marcadores M1CHECK).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMainModule } from '@asvath/shared';
 
 export const START_MARK = '<!-- M1CHECK:START -->';
 export const END_MARK = '<!-- M1CHECK:END -->';
@@ -136,6 +137,6 @@ async function main() {
   process.exit(allOk ? 0 : 1);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
   await main();
 }

@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathFromMeta } from '@asvath/shared';
 import { silentLogger } from '../src/logger.js';
 
 /** Carrega a fixture SINTÉTICA (não é um evento real). Devolve cópia profunda. */
-export const loadFixture = () =>
-  structuredClone(JSON.parse(readFileSync(new URL('./fixtures/synthetic-read.json', import.meta.url), 'utf8')));
+export const fixturesDir = pathFromMeta(import.meta.url, 'fixtures');
+export const loadFixture = (dir = fixturesDir) =>
+  structuredClone(JSON.parse(readFileSync(join(dir, 'synthetic-read.json'), 'utf8')));
 
 export const testConfig = (over = {}) => ({
   hostname: 'PC-SINTETICO',

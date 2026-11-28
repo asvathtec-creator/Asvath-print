@@ -6,8 +6,8 @@
 //   4. corre o teste de integração (estrutura real da BD, idempotência, corridas, BigInt, UTF-8)
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadEnvFiles } from '@asvath/shared';
+import { fileURLToPath } from 'node:url';
+import { isMainModule, loadEnvFiles } from '@asvath/shared';
 import { checkTestDatabase } from '../src/db/safety.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -94,6 +94,6 @@ async function main() {
   process.exit(allOk ? 0 : 1);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url)) {
   await main();
 }

@@ -3,14 +3,9 @@
 // substitui "npm run db:verify" (migrate deploy + migrate diff num PostgreSQL real).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { loadPrismaFiles } from '../testkit/prismaFiles.js';
 
-const root = new URL('../prisma/', import.meta.url);
-const read = (p) => readFileSync(new URL(p, root), 'utf8');
-const schemaText = read('schema.prisma');
-const migrationsDir = new URL('migrations/', root);
-const migrationNames = readdirSync(migrationsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const { schemaText, lockText, migrationNames, sql } = loadPrismaFiles();
 
 const TYPE = { String: 'TEXT', Int: 'INTEGER', BigInt: 'BIGINT', Boolean: 'BOOLEAN', DateTime: 'TIMESTAMP(3)', Json: 'JSONB' };
 const list = (text) => text.split(',').map((s) => s.trim().replace(/"/g, '')).filter(Boolean);
@@ -99,13 +94,12 @@ function actualFromSql(sql) {
 
 const byName = (a, b) => a.name.localeCompare(b.name);
 const expected = expectedFromSchema(schemaText);
-const sql = readFileSync(join(migrationsDir.pathname, migrationNames[0], 'migration.sql'), 'utf8');
 const actual = actualFromSql(sql);
 
 test('há exatamente uma migração (inicial) e o provider é postgresql', () => {
   assert.equal(migrationNames.length, 1);
   assert.match(migrationNames[0], /^\d{14}_init$/);
-  assert.match(read('migrations/migration_lock.toml'), /provider\s*=\s*"postgresql"/);
+  assert.match(lockText, /provider\s*=\s*"postgresql"/);
   assert.match(schemaText, /datasource db \{\s*provider\s*=\s*"postgresql"\s*\}/);
   assert.ok(!/\burl\s*=|directUrl/.test(schemaText.replace(/\/\/.*$/gm, '')), 'Prisma 7: sem url/directUrl no schema');
 });
