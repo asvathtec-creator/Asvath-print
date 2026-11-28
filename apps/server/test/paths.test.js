@@ -17,6 +17,10 @@ function copyProjectTo(base) {
   const server = join(base, 'apps', 'server');
   mkdirSync(server, { recursive: true });
   for (const d of ['prisma', 'testkit', 'test']) cpSync(join(serverDir, d), join(server, d), { recursive: true });
+  // O package.json real traz "type": "module". Sem ele (ou com um package.json ancestral a dizer
+  // "commonjs", por exemplo numa pasta acima de %TEMP%) o Node trata os .js como CommonJS e dá
+  // "Cannot use import statement outside a module". O package.json mais próximo é o que manda.
+  cpSync(join(serverDir, 'package.json'), join(server, 'package.json'));
   return server;
 }
 
@@ -62,6 +66,7 @@ test('REGRESSÃO DO ERRO REAL: o teste de consistência corre em pasta com espa�
     assert.match(r.stdout, /# pass 8/);
     assert.match(r.stdout, /# fail 0/);
     assert.ok(!/ENOENT/.test(r.stdout + r.stderr));
+    assert.ok(!/Cannot use import statement/.test(r.stdout + r.stderr));
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
