@@ -15,7 +15,7 @@ services:
       POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-asvath_dev}
       POSTGRES_DB: asvath_print_dev
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - asvath_pgdata:/var/lib/postgresql/data
       # Corre só na primeira criação do volume: cria a base de dados de testes.
