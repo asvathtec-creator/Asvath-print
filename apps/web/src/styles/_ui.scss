@@ -1,0 +1,77 @@
+// Componentes visuais partilhados (classes globais usadas pelos ecrãs). Usam só tokens de _tokens.scss.
+
+// ---------- Estrutura de página ----------
+.page { display: flex; flex-direction: column; gap: var(--s-5); max-width: 1320px; }
+.page-head { display: flex; align-items: flex-start; gap: var(--s-3); flex-wrap: wrap; }
+.page-head .titles { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+.page-head .actions { display: flex; gap: var(--s-2); align-items: center; }
+.section-title { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); }
+.section-title asv-icon { color: var(--asv-accent); }
+
+// ---------- Cartões ----------
+// Traço de "marca de registo": barra fina azul no topo com um pequeno segmento de acento à esquerda.
+.card { position: relative; background: var(--asv-surface); border: 1px solid var(--asv-line); border-radius: var(--asv-radius); padding: var(--s-4) var(--s-5); }
+.card.accent::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; border-radius: var(--asv-radius) var(--asv-radius) 0 0; background: linear-gradient(to right, var(--asv-accent) 0 28px, var(--asv-navy) 28px 100%); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-4); }
+.kpi { display: flex; flex-direction: column; gap: var(--s-1); padding-top: var(--s-5); }
+.kpi .kpi-top { display: flex; align-items: center; gap: var(--s-2); color: var(--asv-ink-2); }
+.kpi .kpi-top asv-icon { color: var(--asv-accent); }
+.kpi .label { font-size: var(--asv-fs-sm); font-weight: 500; color: var(--asv-ink-2); }
+.kpi .value { font-size: var(--asv-fs-num); font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; color: var(--asv-navy); font-variant-numeric: tabular-nums; }
+.kpi .note { display: flex; align-items: center; gap: 6px; margin-top: var(--s-1); font-size: var(--asv-fs-xs); color: var(--asv-warn); }
+.kpi .note.info { color: var(--asv-ink-2); }
+
+// ---------- Chips de estado ----------
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; font-size: var(--asv-fs-xs); font-weight: 600; line-height: 1; white-space: nowrap; background: var(--asv-mute-bg); color: var(--asv-mute); }
+.chip.ok { background: var(--asv-ok-bg); color: var(--asv-ok); }
+.chip.warn { background: var(--asv-warn-bg); color: var(--asv-warn); }
+.chip.err { background: var(--asv-err-bg); color: var(--asv-err); }
+.chip.info { background: var(--asv-ice); color: var(--asv-navy); }
+.chip.mute { background: var(--asv-mute-bg); color: var(--asv-mute); }
+.chip.solid { background: var(--asv-navy); color: #fff; }
+.chip.small { height: 20px; padding: 0 8px 0 6px; font-size: 0.6875rem; }
+
+// ---------- Tabelas (densidade única) ----------
+.table-wrap { background: var(--asv-surface); border: 1px solid var(--asv-line); border-radius: var(--asv-radius); overflow: auto; max-height: min(72vh, 760px); }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--asv-fs-md); }
+.tbl th, .tbl td { height: var(--asv-row-h); padding: 0 var(--s-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--asv-line); }
+.tbl th.num, .tbl td.num { text-align: right; }
+.tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--asv-surface-2); color: var(--asv-ink-2); font-size: var(--asv-fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.tbl tbody tr:nth-child(even) td { background: var(--asv-surface-2); }
+.tbl tbody tr:hover td { background: var(--asv-ice); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl td.wrap { white-space: normal; }
+.tbl .cell-main { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.tbl .cell-main asv-icon { color: var(--asv-accent); flex: none; }
+.tbl .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
+.tbl th .mat-sort-header-container { letter-spacing: inherit; }
+.tbl th.num .mat-sort-header-container { justify-content: flex-end; }
+
+// Mini barra proporcional dentro de uma célula numérica
+.meter-cell { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-3); }
+.meter { flex: 0 0 96px; height: 6px; border-radius: 3px; background: var(--asv-ice); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 3px; background: var(--asv-accent-bar); }
+
+// ---------- Filtros e formulários ----------
+.filters { padding: 0; }
+.filters > header { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4); }
+.filters > header .grow { flex: 1; }
+.filters .body { padding: var(--s-2) var(--s-4) var(--s-4); border-top: 1px solid var(--asv-line); }
+.field-row { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: flex-start; padding-top: var(--s-4); }
+.field-row .mat-mdc-form-field { flex: 1 1 200px; min-width: 180px; }
+.form-actions { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; padding-top: var(--s-2); }
+.hint { display: flex; align-items: center; gap: 6px; font-size: var(--asv-fs-sm); color: var(--asv-ink-2); }
+select.asv-select { height: 32px; padding: 0 var(--s-2); border: 1px solid #6b7686; border-radius: var(--asv-radius-sm); background: var(--asv-surface); color: var(--asv-ink); }
+select.asv-select:disabled { background: var(--asv-surface-2); color: var(--asv-ink-2); border-color: var(--asv-line); cursor: not-allowed; }
+
+// ---------- Mensagens ----------
+.alert { display: flex; align-items: flex-start; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--asv-radius); font-size: var(--asv-fs-md); }
+.alert.ok { background: var(--asv-ok-bg); color: var(--asv-ok); }
+.alert.err { background: var(--asv-err-bg); color: var(--asv-err); }
+.alert.warn { background: var(--asv-warn-bg); color: var(--asv-warn); }
+.alert.info { background: var(--asv-ice); color: var(--asv-navy); }
+.alert asv-icon { flex: none; margin-top: 1px; }
+
+// ---------- Segmented control / skeleton ----------
+@keyframes asv-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton { border-radius: var(--asv-radius-sm); background: linear-gradient(100deg, var(--asv-surface-2) 30%, #e8edf5 50%, var(--asv-surface-2) 70%); background-size: 200% 100%; animation: asv-shimmer 1.6s linear infinite; }

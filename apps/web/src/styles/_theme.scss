@@ -1,0 +1,41 @@
+@use '@angular/material' as mat;
+
+// Tema ÚNICO do Angular Material. Nenhum componente redefine tokens do Material por conta própria.
+html {
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, theme-type: light),
+    // Uma só família, com fallback sans-serif (antes: "Roboto" sem ficheiro de fonte instalado).
+    typography: (
+      plain-family: ('Inter Variable', 'Segoe UI', system-ui, sans-serif),
+      brand-family: ('Inter Variable', 'Segoe UI', system-ui, sans-serif),
+      bold-weight: 600, medium-weight: 500, regular-weight: 400,
+    ),
+    density: -2,
+  ));
+
+  // Ligação das cores da marca ao Material.
+  --mat-sys-primary: var(--asv-navy);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: var(--asv-ice);
+  --mat-sys-on-primary-container: var(--asv-navy);
+  --mat-sys-secondary-container: var(--asv-ice);
+  --mat-sys-on-secondary-container: var(--asv-navy);
+  --mat-sys-surface: var(--asv-surface);
+  --mat-sys-on-surface: var(--asv-ink);
+  --mat-sys-on-surface-variant: var(--asv-ink-2);
+  --mat-sys-background: var(--asv-page);
+  --mat-sys-error: var(--asv-err);
+  --mat-sys-outline: #6b7686;           // contorno de campos: 4,6:1 sobre branco (WCAG 1.4.11)
+  --mat-sys-outline-variant: var(--asv-line);
+
+  // Forma e densidade (um só sítio).
+  @include mat.button-overrides((
+    filled-container-shape: 8px, outlined-container-shape: 8px, text-container-shape: 8px,
+    filled-container-height: 40px, outlined-container-height: 40px, text-container-height: 40px,
+  ));
+  @include mat.form-field-overrides((outlined-container-shape: 8px));
+  @include mat.dialog-overrides((container-shape: 12px));
+  @include mat.tooltip-overrides((container-shape: 6px));
+  @include mat.menu-overrides((container-shape: 8px));
+  @include mat.paginator-overrides((container-text-size: 13px));
+}

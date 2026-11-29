@@ -1,4 +1,4 @@
-import { DASH, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, pagesCell, pagesNote, pagesTotal, startOfDayIso } from './format';
+import { DASH, agentChip, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, formatPeriod, formatRelative, pagesCell, pagesNote, pagesTotal, startOfDayIso } from './format';
 
 describe('format', () => {
   it('campos ausentes mostram "—" e o zero verdadeiro mantém-se', () => {
@@ -29,5 +29,27 @@ describe('format', () => {
     expect(new Date(startOfDayIso('2026-11-29')!).getHours()).toBe(0);
     expect(new Date(endOfDayIso('2026-11-29')!).getHours()).toBe(23);
     expect(startOfDayIso('x')).toBeUndefined();
+  });
+  it('data com ano de 4 dígitos', () => {
+    expect(formatDateTime('2026-11-28T12:00:00Z')).toMatch(/^\d{2}\/\d{2}\/2026/);
+  });
+  it('tempo relativo curto; passados 7 dias mostra a data', () => {
+    const now = Date.parse('2026-11-28T12:00:00Z');
+    expect(formatRelative('2026-11-28T11:59:50Z', now)).toBe('agora mesmo');
+    expect(formatRelative('2026-11-28T10:00:00Z', now)).toMatch(/2.*h/);
+    expect(formatRelative('2026-10-01T10:00:00Z', now)).toMatch(/^\d{2}\/\d{2}\/2026$/);
+    expect(formatRelative(null, now)).toBe(DASH);
+  });
+  it('rótulos de período', () => {
+    expect(formatPeriod('2026-11-28')).toBe('28/11/2026');
+    expect(formatPeriod('2026-11-23', 'week')).toBe('Semana de 23/11/2026');
+    expect(formatPeriod('2026-11')).toBe('11/2026');
+  });
+  it('estado do agente: "Nunca comunicou" é distinto de "Inativo"', () => {
+    expect(agentChip('inactive', null).label).toBe('Nunca comunicou');
+    expect(agentChip('inactive', '2026-11-01T10:00:00Z').label).toBe('Inativo');
+    expect(agentChip('connected', '2026-11-28T10:00:00Z').label).toBe('Ligado');
+    expect(agentChip('disabled', null).label).toBe('Desativado');
+    expect(agentChip('none', null).label).toBe('Sem agente');
   });
 });

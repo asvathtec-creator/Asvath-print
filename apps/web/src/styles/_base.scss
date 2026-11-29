@@ -1,0 +1,28 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--asv-page); color: var(--asv-ink);
+  font: 400 var(--asv-fs-md) / 1.5 var(--asv-font);
+  font-optical-sizing: auto; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; }
+h1 { font-size: var(--asv-fs-h1); font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; margin: 0; color: var(--asv-navy); }
+h2 { font-size: var(--asv-fs-h2); font-weight: 600; letter-spacing: -0.01em; margin: 0; color: var(--asv-ink); }
+h3 { font-size: var(--asv-fs-md); font-weight: 600; margin: 0; }
+a { color: var(--asv-accent); text-underline-offset: 2px; }
+a:hover { color: var(--asv-navy); }
+p { margin: 0; }
+.muted { color: var(--asv-ink-2); }
+.eyebrow { font-size: var(--asv-fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--asv-ink-2); }
+.tnum, .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+.num { text-align: right; }
+.cdk-visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+// Foco visível em todo o lado (anel duplo: funciona sobre claro e escuro).
+:focus-visible { outline: 2px solid var(--asv-accent); outline-offset: 2px; border-radius: 4px; }
+.on-dark :focus-visible { outline-color: #9cc2ff; }
+
+// Movimento: curto e discreto; desligado se o sistema o pedir.
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

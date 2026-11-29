@@ -1,0 +1,52 @@
+// Tokens de design do ASVATH Print Monitor (única fonte de verdade das cores, tipografia e espaçamentos).
+// Todos os pares texto/fundo foram verificados (WCAG AA): ver docs/design-dashboard.md.
+:root {
+  color-scheme: light;
+
+  // Azuis
+  --asv-navy: #0b2a55;          // principal (cabeçalho, botão primário, títulos)
+  --asv-navy-hover: #08203f;
+  --asv-accent: #1a5fbf;        // acento (links, foco, ícones ativos)
+  --asv-accent-bar: #2f6fbf;    // barras do gráfico
+  --asv-ice: #eaf1fb;           // azul-gelo (item ativo, fundos suaves)
+  --asv-ice-text: #c9daf5;      // texto secundário sobre azul escuro
+
+  // Cinzentos neutros (5 passos)
+  --asv-ink: #151a22;           // 1. texto
+  --asv-ink-2: #4a5565;         // 2. texto secundário
+  --asv-line: #d6dde7;          // 3. bordas
+  --asv-surface-2: #f4f6fa;     // 4. fundo de superfícies secundárias (zebra, cabeçalhos de tabela)
+  --asv-page: #f7f9fc;          // 5. fundo da página
+  --asv-surface: #ffffff;       // cartões
+
+  // Semânticas sóbrias (fg / bg)
+  --asv-ok: #146c2e;     --asv-ok-bg: #e6f4ea;
+  --asv-warn: #8a4b00;   --asv-warn-bg: #fff3dc;
+  --asv-err: #b3261e;    --asv-err-bg: #fce9e7;
+  --asv-mute: #4a5565;   --asv-mute-bg: #edf0f5;
+
+  // Tipografia
+  --asv-font: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --asv-fs-xs: 0.75rem;   // 12
+  --asv-fs-sm: 0.8125rem; // 13
+  --asv-fs-md: 0.875rem;  // 14 (corpo)
+  --asv-fs-lg: 1rem;      // 16
+  --asv-fs-h2: 1.125rem;  // 18
+  --asv-fs-h1: 1.5rem;    // 24
+  --asv-fs-num: 2rem;     // 32 (números de destaque)
+
+  // Espaçamento (escala 4/8) e forma
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --asv-radius: 8px;
+  --asv-radius-sm: 6px;
+  --asv-focus: 0 0 0 3px #fff, 0 0 0 5px var(--asv-accent);
+
+  // Dimensões da estrutura
+  --asv-header-h: 56px;
+  --asv-nav-w: 232px;
+  --asv-nav-w-collapsed: 64px;
+  --asv-row-h: 44px; // densidade única de todas as tabelas
+}
+
+// Modo escuro: NÃO implementado nesta entrega. Os tokens acima estão isolados em :root para que um futuro
+// bloco `@media (prefers-color-scheme: dark) { :root { ... } }` os possa redefinir sem tocar nos componentes.
