@@ -58,14 +58,17 @@ try {
   }
 }
 
-# Filtro XPath construido apenas com numeros tipados.
-$conditions = @('EventID=307')
-if ($AfterRecordId -gt 0) { $conditions += "EventRecordID > $AfterRecordId" }
+# Filtro XPath (subconjunto de XPath 1.0 do Windows Event Log), construido apenas com numeros tipados.
+# ATENCAO: a funcao e "timediff" toda em MINUSCULAS. Com o D maiusculo a consulta e invalida ("A consulta especificada e invalida").
+# Forma documentada: *[System[(EventID=307) and TimeCreated[timediff(@SystemTime) <= MILISSEGUNDOS]]]
+# O TimeCreated[...] NAO leva parenteses a volta (as comparacoes simples levam).
+$conditions = @('(EventID=307)')
+if ($AfterRecordId -gt 0) { $conditions += "(EventRecordID > $AfterRecordId)" }
 if ($SinceHours -gt 0) {
   $ms = [long]$SinceHours * 3600000
-  $conditions += "TimeCreated[timeDiff(@SystemTime) <= $ms]"
+  $conditions += "TimeCreated[timediff(@SystemTime) <= $ms]"
 }
-$xpath = '*[System[(' + ($conditions -join ') and (') + ')]]'
+$xpath = '*[System[' + ($conditions -join ' and ') + ']]'
 
 $list = New-Object 'System.Collections.Generic.List[object]'
 try {
