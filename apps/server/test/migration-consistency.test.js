@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrismaFiles } from '../testkit/prismaFiles.js';
 
-const { schemaText, lockText, migrationNames, sql } = loadPrismaFiles();
+const { schemaText, lockText, migrationNames, sql, initSql } = loadPrismaFiles();
 
 const TYPE = { String: 'TEXT', Int: 'INTEGER', BigInt: 'BIGINT', Boolean: 'BOOLEAN', DateTime: 'TIMESTAMP(3)', Json: 'JSONB' };
 const list = (text) => text.split(',').map((s) => s.trim().replace(/"/g, '')).filter(Boolean);
@@ -96,9 +96,10 @@ const byName = (a, b) => a.name.localeCompare(b.name);
 const expected = expectedFromSchema(schemaText);
 const actual = actualFromSql(sql);
 
-test('há exatamente uma migração (inicial) e o provider é postgresql', () => {
-  assert.equal(migrationNames.length, 1);
+test('a primeira migração é a inicial (nunca alterada), a seguinte é a da Fase 2, e o provider é postgresql', () => {
   assert.match(migrationNames[0], /^\d{14}_init$/);
+  assert.deepEqual(migrationNames.slice(1).map((n) => n.replace(/^\d{14}_/, '')), ['users_and_sessions']);
+  assert.ok(!/"User"|"Session"/.test(initSql), 'a migração inicial não pode ser alterada');
   assert.match(lockText, /provider\s*=\s*"postgresql"/);
   assert.match(schemaText, /datasource db \{\s*provider\s*=\s*"postgresql"\s*\}/);
   assert.ok(!/\burl\s*=|directUrl/.test(schemaText.replace(/\/\/.*$/gm, '')), 'Prisma 7: sem url/directUrl no schema');

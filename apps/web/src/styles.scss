@@ -1,0 +1,48 @@
+@use '@angular/material' as mat;
+
+// Aparência corporativa e minimalista: fundo branco, texto escuro, azul-escuro nos destaques.
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, theme-type: light),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+:root {
+  --asv-navy: #0b2a5b;
+  --asv-navy-dark: #081d40;
+  --asv-text: #1b1f24;
+  --asv-muted: #5b6573;
+  --asv-border: #d9dee5;
+  --asv-bg: #ffffff;
+  --asv-bg-soft: #f5f7fa;
+  --mat-sys-primary: var(--asv-navy);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-surface: var(--asv-bg);
+}
+
+html, body { margin: 0; min-height: 100%; background: var(--asv-bg); color: var(--asv-text); font-family: Roboto, 'Segoe UI', Arial, sans-serif; }
+h1 { font-size: 1.5rem; font-weight: 500; margin: 0 0 16px; color: var(--asv-navy); }
+h2 { font-size: 1.1rem; font-weight: 500; margin: 24px 0 8px; }
+a { color: var(--asv-navy); }
+:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+
+.muted { color: var(--asv-muted); }
+.toolbar-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--asv-border); border-radius: 6px; }
+.table-wrap table { width: 100%; min-width: 640px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.kpi { border: 1px solid var(--asv-border); border-radius: 6px; padding: 14px 16px; background: var(--asv-bg); }
+.kpi .value { font-size: 1.8rem; font-weight: 500; color: var(--asv-navy); }
+.kpi .label { color: var(--asv-muted); font-size: .85rem; }
+.kpi .note { color: #8a4b00; font-size: .8rem; margin-top: 4px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .75rem; border: 1px solid var(--asv-border); background: var(--asv-bg-soft); }
+.badge.ok { border-color: #1e7a3a; color: #1e7a3a; background: #eef8f1; }
+.badge.warn { border-color: #8a4b00; color: #8a4b00; background: #fff6e8; }
+.badge.off { border-color: #6b7280; color: #4b5563; }
+.badge.demo { border-color: #8a4b00; color: #8a4b00; background: #fff6e8; font-weight: 500; }
+.state { padding: 32px; text-align: center; border: 1px dashed var(--asv-border); border-radius: 6px; color: var(--asv-muted); }
+.state.error { color: #b3261e; border-color: #b3261e; }

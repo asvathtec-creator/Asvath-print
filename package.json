@@ -34,7 +34,20 @@
     "agent:inspect": "npm run inspect -w apps/agent --",
     "agent:dry-run": "npm run dry-run -w apps/agent --",
     "agent:test": "npm run test -w apps/agent",
-    "m1:check": "tsx scripts/m1-check.js"
+    "m1:check": "tsx scripts/m1-check.js",
+    "user:create": "npm run user:create -w apps/server --",
+    "seed:demo": "npm run seed:demo -w apps/server",
+    "seed:demo:clear": "npm run seed:demo:clear -w apps/server",
+    "web:install": "npm install --prefix apps/web",
+    "mobile:install": "npm install --prefix apps/mobile",
+    "web:dev": "npm run start --prefix apps/web",
+    "mobile:dev": "npm run start --prefix apps/mobile",
+    "web:test": "npm run test --prefix apps/web",
+    "mobile:test": "npm run test --prefix apps/mobile",
+    "web:build": "npm run build --prefix apps/web",
+    "mobile:build": "npm run build --prefix apps/mobile",
+    "build": "npm run web:build && npm run mobile:build",
+    "test:all": "npm test && npm run web:test && npm run mobile:test"
   },
   "devDependencies": {
     "tsx": "^4.19.0"

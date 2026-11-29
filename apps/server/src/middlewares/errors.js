@@ -1,4 +1,4 @@
-import { errorBody } from '../lib/errors.js';
+import { ApiError, errorBody } from '../lib/errors.js';
 
 export function notFound(_req, res) {
   res.status(404).json(errorBody('NOT_FOUND', 'Rota não encontrada.'));
@@ -8,6 +8,10 @@ export function notFound(_req, res) {
 export function createErrorHandler(logger) {
   // eslint-disable-next-line no-unused-vars
   return (err, _req, res, _next) => {
+    if (err instanceof ApiError) {
+      if (err.extra?.retryAfterSeconds) res.set('Retry-After', String(err.extra.retryAfterSeconds));
+      return res.status(err.status).json(errorBody(err.code, err.message, err.extra));
+    }
     if (err?.type === 'entity.too.large') {
       return res.status(413).json(errorBody('PAYLOAD_TOO_LARGE', 'Corpo do pedido demasiado grande.'));
     }

@@ -1,0 +1,20 @@
+// Mesmo estilo do dashboard: fundo branco, texto escuro, azul-escuro nos destaques. Modo claro fixo (simples e legível).
+:root {
+  --ion-color-primary: #0b2a5b;
+  --ion-color-primary-rgb: 11, 42, 91;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #0a2551;
+  --ion-color-primary-tint: #243f6c;
+  --ion-background-color: #ffffff;
+  --ion-text-color: #1b1f24;
+  --ion-font-family: Roboto, 'Segoe UI', Arial, sans-serif;
+}
+.muted { color: #5b6573; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+.kpi { border: 1px solid #d9dee5; border-radius: 8px; padding: 12px; }
+.kpi .value { font-size: 1.6rem; font-weight: 500; color: #0b2a5b; }
+.kpi .label { font-size: .78rem; color: #5b6573; }
+.note { color: #8a4b00; font-size: .78rem; padding: 0 12px; }
+.badge-demo { display: inline-block; font-size: .7rem; padding: 1px 6px; border: 1px solid #8a4b00; border-radius: 8px; color: #8a4b00; background: #fff6e8; margin-left: 6px; }
+.state { padding: 24px; text-align: center; color: #5b6573; }
+.state.error { color: #b3261e; }

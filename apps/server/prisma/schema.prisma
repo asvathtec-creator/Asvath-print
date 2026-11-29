@@ -1,4 +1,4 @@
-// ASVATH Print Monitor - esquema inicial (Fase 1).
+// ASVATH Print Monitor - esquema (Fase 1 + utilizadores e sessões da Fase 2).
 // Prisma 7: o URL da base de dados está em prisma.config.ts (migrações, ligação direta)
 // e em DATABASE_URL (aplicação, ligação agrupada, via adaptador @prisma/adapter-neon).
 
@@ -76,4 +76,36 @@ model PrintJob {
 
   @@index([printedAt])
   @@index([computerId, printedAt])
+}
+
+// ---- Fase 2: utilizadores do dashboard e da app (separados dos agentes) ----
+
+model User {
+  id           String    @id @default(uuid())
+  // Guardado sempre em minúsculas.
+  email        String    @unique
+  name         String
+  // Hash scrypt com sal e parâmetros no próprio texto. A palavra-passe nunca é guardada.
+  passwordHash String
+  // "ADMIN" ou "VIEWER" (validado na aplicação).
+  role         String
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+
+  sessions Session[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  // Hash SHA-256 do token de sessão. O token nunca é guardado.
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
 }

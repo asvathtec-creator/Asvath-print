@@ -20,10 +20,14 @@ O sistema acompanha apenas trabalhos enviados através do sistema de impressão 
 |---|---|---|
 | `apps/server` | Backend (Node.js + Express + Prisma) | Fase 1 |
 | `apps/agent` | Agente Windows (Node.js + PowerShell) | Fase 1 |
-| `apps/web` | Dashboard (Angular + Angular Material) | Fase 2 (vazio) |
-| `apps/mobile` | Aplicação móvel (Ionic + Angular) | Fase 2 (vazio) |
+| `apps/web` | Dashboard (Angular + Angular Material) | Fase 2 (código escrito, por validar) |
+| `apps/mobile` | Aplicação móvel (Ionic + Angular) | Fase 2 (código escrito, por validar) |
 | `shared` | Constantes e esquema do evento partilhados | Fase 1 |
 | `docs` | Relatórios e decisões | Todas |
+
+## Fase 2 (interfaces)
+
+Autenticação (papéis `ADMIN`/`VIEWER`), API de consulta, relatórios CSV, dashboard e app, com dados de exemplo sintéticos. **Nada foi ainda executado no Windows.** Segue [`docs/FASE2-TAREFAS-DO-UTILIZADOR.md`](docs/FASE2-TAREFAS-DO-UTILIZADOR.md); decisões em [`docs/decisoes-fase2.md`](docs/decisoes-fase2.md).
 
 ## Pré-requisitos
 
@@ -53,7 +57,11 @@ O guia completo (Neon, Railway, agente, testes reais) está em [`docs/FASE1-TARE
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | Todos os testes automáticos |
+| `npm test` | Testes do backend, agente e partilhado |
+| `npm run test:all` | Anterior + testes da web e da app (precisam de `web:install` e `mobile:install`) |
+| `npm run user:create -- --email ... --name ... --role ADMIN` | Cria um utilizador (palavra-passe pedida no terminal) |
+| `npm run seed:demo` / `seed:demo:clear` | Cria / remove dados de exemplo (só em base local) |
+| `npm run web:dev` / `mobile:dev` / `build` | Dashboard (4200), app (8100) e compilação |
 | `npm run db:up` / `db:down` / `db:reset` / `db:logs` | PostgreSQL local (docker-compose). `db:reset` apaga todos os dados locais |
 | `npm run db:verify` | Aplica a migração à base de **testes**, confere o desvio schema/BD e corre o teste de integração |
 | `npm run db:diff` | `prisma migrate diff --exit-code` (schema vs base de dados do `DIRECT_URL`) |

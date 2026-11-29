@@ -49,3 +49,16 @@ export const PRINT_LOG_NAME = 'Microsoft-Windows-PrintService/Operational';
 
 /** Texto usado quando o evento do Windows não traz nome de documento (campo obrigatório na BD). */
 export const PLACEHOLDER_DOCUMENT_NAME = '(documento sem nome)';
+
+// ---- Fase 2: utilizadores, sessões e dados de exemplo ----
+
+/** Papéis de utilizador. ADMIN: tudo, incluindo gerir utilizadores. VIEWER: só consulta. */
+export const ROLES = Object.freeze(['ADMIN', 'VIEWER']);
+
+/** Token de sessão de utilizador (distinto do token de agente, que começa por "asv_"). */
+export const USER_TOKEN_PATTERN = /^usr_[A-Za-z0-9_-]{43}$/;
+
+/** Os computadores de exemplo (dados SINTÉTICOS) têm sempre este prefixo no hostname. */
+export const DEMO_HOSTNAME_PREFIX = 'DEMO-';
+
+export const PASSWORD_LIMITS = Object.freeze({ min: 10, max: 128 });

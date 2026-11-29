@@ -13,7 +13,10 @@
     "agent:create": "tsx src/cli/createAgent.js",
     "test:integration": "tsx --test test/integration.prisma.test.js",
     "db:diff": "prisma migrate diff --exit-code --from-config-datasource --to-schema=prisma/schema.prisma",
-    "db:verify": "node scripts/db-verify.js"
+    "db:verify": "node scripts/db-verify.js",
+    "user:create": "tsx src/cli/createUser.js",
+    "seed:demo": "tsx scripts/seed-demo.js",
+    "seed:demo:clear": "tsx scripts/seed-demo.js --clear"
   },
   "dependencies": {
     "@asvath/shared": "*",
