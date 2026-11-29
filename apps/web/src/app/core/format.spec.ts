@@ -1,4 +1,4 @@
-import { DASH, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, pagesCell, pagesNote, startOfDayIso } from './format';
+import { DASH, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, pagesCell, pagesNote, pagesTotal, startOfDayIso } from './format';
 
 describe('format', () => {
   it('campos ausentes mostram "—" e o zero verdadeiro mantém-se', () => {
@@ -17,6 +17,12 @@ describe('format', () => {
     expect(pagesNote(0)).toBe('');
     expect(pagesNote(1)).toContain('1 trabalho');
     expect(pagesNote(4)).toContain('4 trabalhos');
+  });
+  it('total de páginas do resumo: "—" se nenhum trabalho tem páginas, senão o número', () => {
+    expect(pagesTotal({ pages: 0, jobsWithPages: 0 })).toBe(DASH);
+    expect(pagesTotal({ pages: 0, jobsWithPages: 0 })).toBe('—');
+    expect(pagesTotal({ pages: 1200, jobsWithPages: 4 })).toBe(formatNumber(1200));
+    expect(pagesTotal({ pages: 0, jobsWithPages: 2 })).toBe('0'); // há trabalhos com páginas e a soma é mesmo 0
   });
   it('datas de filtro => ISO com fuso', () => {
     expect(startOfDayIso('2026-11-29')).toMatch(/Z$/);

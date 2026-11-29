@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService, errorMessage } from '../core/api.service';
-import { DASH, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, startOfDayIso } from '../core/format';
+import { dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, startOfDayIso } from '../core/format';
 import { ComputerRow, JobQuery, Paged, PrintJob, PrinterRow } from '../core/models';
 import { StateView } from '../shared/state-view';
 
@@ -85,7 +85,7 @@ export class JobDetailDialog {
 export class JobsPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly dialog = inject(MatDialog);
-  readonly n = formatNumber; readonly d = dash; readonly dt = formatDateTime; readonly DASH = DASH;
+  readonly n = formatNumber; readonly d = dash; readonly dt = formatDateTime;
   readonly columns = ['printedAt', 'documentName', 'computer', 'printer', 'windowsUser', 'pages', 'copies', 'actions'];
   from = ''; to = ''; computerId = ''; printerId = ''; user = ''; q = '';
   sortBy = 'printedAt'; sortDir: 'asc' | 'desc' = 'desc';

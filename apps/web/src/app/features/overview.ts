@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../core/api.service';
-import { DASH, dash, formatDateTime, formatNumber, pagesNote } from '../core/format';
+import { dash, formatDateTime, formatNumber, pagesNote, pagesTotal } from '../core/format';
 import { Granularity, Summary, TimelinePoint } from '../core/models';
 import { BarChart } from '../shared/bar-chart';
 import { StateView } from '../shared/state-view';
@@ -17,7 +17,7 @@ import { StateView } from '../shared/state-view';
         <div class="cards">
           <div class="kpi"><div class="value">{{ n(s.jobs) }}</div><div class="label">Trabalhos de impressão</div></div>
           <div class="kpi">
-            <div class="value">{{ s.jobsWithPages === 0 ? DASH : n(s.pages) }}</div>
+            <div class="value">{{ total(s) }}</div>
             <div class="label">Páginas impressas (só onde o Windows as indica)</div>
             @if (note(s.jobsWithoutPages)) { <div class="note">{{ note(s.jobsWithoutPages) }}</div> }
           </div>
@@ -51,8 +51,7 @@ import { StateView } from '../shared/state-view';
 })
 export class OverviewPage implements OnInit {
   private readonly api = inject(ApiService);
-  readonly DASH = DASH;
-  readonly n = formatNumber; readonly d = dash; readonly dt = formatDateTime; readonly note = pagesNote;
+  readonly n = formatNumber; readonly d = dash; readonly dt = formatDateTime; readonly note = pagesNote; readonly total = pagesTotal;
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly summary = signal<Summary | null>(null);

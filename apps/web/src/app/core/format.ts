@@ -37,6 +37,14 @@ export function pagesCell(row: { jobs: number; pages: number; jobsWithoutPages: 
   return row.jobs > 0 && row.jobs === row.jobsWithoutPages ? DASH : formatNumber(row.pages);
 }
 
+/**
+ * Total de páginas de um resumo: "—" se NENHUM trabalho tem páginas (o 0 da soma enganaria), senão o total.
+ * Função pura que devolve sempre uma string; o ecrã não depende de nenhum campo da classe para mostrar o "—".
+ */
+export function pagesTotal(summary: { pages: number; jobsWithPages: number }): string {
+  return summary.jobsWithPages === 0 ? DASH : formatNumber(summary.pages);
+}
+
 export function pagesNote(jobsWithoutPages: number): string {
   if (jobsWithoutPages <= 0) return '';
   return jobsWithoutPages === 1 ? '1 trabalho sem número de páginas' : `${jobsWithoutPages} trabalhos sem número de páginas`;
