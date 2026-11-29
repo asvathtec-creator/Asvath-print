@@ -3,11 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultPrismaDir, loadPrismaFiles } from '../testkit/prismaFiles.js';
+import { cleanChildEnv, parseTestSummary, stripAnsi } from '../testkit/testOutput.js';
 
 const serverDir = fileURLToPath(new URL('..', import.meta.url));
 const sharedDir = fileURLToPath(new URL('../../../shared', import.meta.url));
@@ -47,7 +48,16 @@ test('o caminho por omissão do testkit não tem %-codificação nem prefixo dup
   assert.equal(defaultPrismaDir.match(/[A-Za-z]:[\\/]/g)?.length ?? 0, process.platform === 'win32' ? 1 : 0, 'sem "C:\\C:"');
 });
 
-test('REGRESSÃO DO ERRO REAL: o teste de consistência corre em pasta com espaços e acentos (processo real)', (t) => {
+// Formatos de saída com que o processo filho é lançado. A verificação NÃO depende do formato:
+// o critério é o código de saída 0 e as contagens lidas por parseTestSummary (que remove ANSI).
+const REPORTERS = [
+  { name: 'reporter predefinido, sem cor', args: [], env: { NO_COLOR: '1' } },
+  { name: 'spec, sem cor', args: ['--test-reporter=spec'], env: { NO_COLOR: '1' } },
+  { name: 'spec, com cor ANSI (como no Node 26 do Windows)', args: ['--test-reporter=spec'], env: { FORCE_COLOR: '1' }, expectAnsi: true },
+  { name: 'tap', args: ['--test-reporter=tap'], env: { NO_COLOR: '1' }, optional: true },
+];
+
+test('REGRESSÃO DO ERRO REAL: o teste de consistência corre em pasta com espaços e acentos (processo real)', async (t) => {
   const base = mkdtempSync(join(tmpdir(), `${NASTY}-`));
   try {
     const server = copyProjectTo(base);
@@ -59,14 +69,36 @@ test('REGRESSÃO DO ERRO REAL: o teste de consistência corre em pasta com espa�
       t.skip(`não foi possível criar a ligação (${error.code})`);
       return;
     }
-    const env = { ...process.env };
-    delete env.NODE_TEST_CONTEXT;
-    const r = spawnSync(process.execPath, ['--test', join('test', 'migration-consistency.test.js')], { cwd: server, env, encoding: 'utf8' });
-    assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
-    assert.match(r.stdout, /# pass 8/);
-    assert.match(r.stdout, /# fail 0/);
-    assert.ok(!/ENOENT/.test(r.stdout + r.stderr));
-    assert.ok(!/Cannot use import statement/.test(r.stdout + r.stderr));
+
+    // Número de testes do ficheiro, calculado (não fixo): continua certo se forem acrescentados testes.
+    const source = readFileSync(join(serverDir, 'test', 'migration-consistency.test.js'), 'utf8');
+    const expected = (source.match(/^test\(/gm) ?? []).length;
+    assert.ok(expected >= 8, `o ficheiro devia ter pelo menos 8 testes (tem ${expected})`);
+
+    for (const cfg of REPORTERS) {
+      const r = spawnSync(process.execPath, ['--test', ...cfg.args, join('test', 'migration-consistency.test.js')], {
+        cwd: server,
+        env: cleanChildEnv(cfg.env),
+        encoding: 'utf8',
+      });
+      const raw = `${r.stdout}\n${r.stderr}`;
+      const text = stripAnsi(raw);
+
+      // Um reporter pode não existir nesta versão do Node (ex.: "tap" em versões futuras): só então se ignora.
+      if (cfg.optional && r.status !== 0 && /reporter|tap/i.test(text) && parseTestSummary(text).pass === undefined) {
+        t.diagnostic(`reporter "${cfg.name}" indisponível nesta versão do Node (${process.version}); ignorado`);
+        continue;
+      }
+
+      const where = `[${cfg.name} | Node ${process.version}]`;
+      assert.equal(r.status, 0, `${where} código de saída ${r.status}\n${text}`);
+      const summary = parseTestSummary(text);
+      assert.equal(summary.pass, expected, `${where} contagem de "pass" não encontrada ou errada\n${text}`);
+      assert.equal(summary.fail, 0, `${where} fail\n${text}`);
+      if (cfg.expectAnsi) assert.notEqual(raw, text, `${where} esperava códigos ANSI na saída (o teste devia exercitar a remoção)`);
+      assert.ok(!/ENOENT/.test(text), `${where} ENOENT`);
+      assert.ok(!/Cannot use import statement/.test(text), `${where} erro de módulo ESM`);
+    }
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
