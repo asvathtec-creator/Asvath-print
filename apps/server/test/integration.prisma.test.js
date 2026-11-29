@@ -8,7 +8,14 @@ import { generateToken, hashToken } from '../src/lib/token.js';
 import { createPrismaRepository, isUniqueViolation } from '../src/repositories/prismaRepository.js';
 import { ingestPrintJobs } from '../src/services/eventService.js';
 import { makeEvent } from '../testkit/factory.js';
+import { loadPrismaFiles } from '../testkit/prismaFiles.js';
+import { expectedFromSchema, list } from '../testkit/schemaModel.js';
+import { requireUser } from '../src/middlewares/userAuth.js';
+import { createUser, generateUserToken, login } from '../src/services/userService.js';
+import { createLoginLimiter } from '../src/lib/rateLimit.js';
 
+const FAST = { hashParams: { N: 1024, r: 8, p: 1 } }; // scrypt rápido, só nos testes
+const DB_TYPE = { TEXT: 'text', INTEGER: 'integer', BIGINT: 'bigint', BOOLEAN: 'boolean', 'TIMESTAMP(3)': 'timestamp without time zone', JSONB: 'jsonb' };
 const url = process.env.DATABASE_URL_TEST;
 const skip = url ? false : 'DATABASE_URL_TEST não definida (teste de integração por executar; use npm run db:verify).';
 
@@ -17,6 +24,9 @@ describe('PostgreSQL real (Prisma)', { skip }, () => {
   let repo;
   const prefix = `TESTE-INT-${Date.now()}`;
   let seq = 0;
+  const emailPrefix = `teste-int-${Date.now()}`.toLowerCase();
+  let useq = 0;
+  const newEmail = () => `${emailPrefix}-${++useq}@teste.invalid`;
 
   const newAgent = async () => {
     const hostname = `${prefix}-${++seq}`;
@@ -40,6 +50,8 @@ describe('PostgreSQL real (Prisma)', { skip }, () => {
 
   after(async () => {
     if (!prisma) return;
+    await prisma.session.deleteMany({ where: { user: { email: { startsWith: emailPrefix } } } });
+    await prisma.user.deleteMany({ where: { email: { startsWith: emailPrefix } } });
     const computers = await prisma.computer.findMany({ where: { hostname: { startsWith: prefix } }, select: { id: true } });
     const ids = computers.map((c) => c.id);
     await prisma.printJob.deleteMany({ where: { computerId: { in: ids } } });
@@ -49,31 +61,48 @@ describe('PostgreSQL real (Prisma)', { skip }, () => {
     await prisma.$disconnect();
   });
 
-  test('estrutura REAL da base de dados corresponde à migração (tabelas, tipos, índices, FKs)', async () => {
+  test('estrutura REAL da base de dados corresponde ao schema.prisma (tabelas, colunas, tipos, nulos, defaults, índices, FKs)', async () => {
+    // Esperado = derivado do schema.prisma (não há listas fixas: uma tabela nova entra automaticamente).
+    const { schemaText } = loadPrismaFiles();
+    const exp = expectedFromSchema(schemaText);
+
     const cols = await prisma.$queryRaw`
-      SELECT table_name, column_name, data_type, is_nullable
-      FROM information_schema.columns WHERE table_schema = 'public'`;
-    const col = (t, c) => cols.find((x) => x.table_name === t && x.column_name === c);
-    assert.equal(col('PrintJob', 'sizeBytes').data_type, 'bigint');
-    assert.equal(col('PrintJob', 'rawEvent').data_type, 'jsonb');
-    assert.equal(col('PrintJob', 'printedAt').data_type, 'timestamp without time zone');
-    assert.equal(col('PrintJob', 'eventKey').is_nullable, 'NO');
-    assert.equal(col('PrintJob', 'pages').is_nullable, 'YES');
-    assert.equal(col('Agent', 'active').data_type, 'boolean');
-    for (const t of ['Computer', 'Agent', 'Printer', 'PrintJob']) assert.ok(cols.some((x) => x.table_name === t), `tabela ${t}`);
-
-    const idx = await prisma.$queryRaw`SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public'`;
-    const def = (n) => idx.find((i) => i.indexname === n)?.indexdef ?? '';
-    for (const n of ['PrintJob_eventKey_key', 'Computer_hostname_key', 'Agent_tokenHash_key', 'Printer_computerId_name_key']) {
-      assert.match(def(n), /UNIQUE INDEX/, n);
+      SELECT table_name, column_name, data_type, is_nullable, column_default
+      FROM information_schema.columns WHERE table_schema = 'public' AND table_name <> '_prisma_migrations'`;
+    const actualTables = [...new Set(cols.map((c) => c.table_name))].sort();
+    assert.deepEqual(actualTables, Object.keys(exp.tables).sort(), 'tabelas');
+    for (const [table, columns] of Object.entries(exp.tables)) {
+      const real = cols.filter((c) => c.table_name === table);
+      assert.deepEqual(real.map((c) => c.column_name).sort(), Object.keys(columns).sort(), `colunas de ${table}`);
+      for (const [name, want] of Object.entries(columns)) {
+        const got = real.find((c) => c.column_name === name);
+        assert.equal(got.data_type, DB_TYPE[want.type], `${table}.${name}: tipo`);
+        assert.equal(got.is_nullable === 'NO', want.notNull || Boolean(want.pk), `${table}.${name}: NOT NULL`);
+        assert.equal(got.column_default, want.default, `${table}.${name}: DEFAULT`);
+      }
     }
-    assert.match(def('PrintJob_computerId_printedAt_idx'), /\("computerId", "printedAt"\)/);
-    assert.match(def('PrintJob_printedAt_idx'), /\("printedAt"\)/);
 
-    const fks = await prisma.$queryRaw`SELECT conname FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace`;
-    assert.deepEqual(fks.map((f) => f.conname).sort(), [
-      'Agent_computerId_fkey', 'Printer_computerId_fkey', 'PrintJob_agentId_fkey', 'PrintJob_computerId_fkey', 'PrintJob_printerId_fkey',
-    ].sort());
+    const idx = await prisma.$queryRaw`SELECT indexname, tablename, indexdef FROM pg_indexes WHERE schemaname = 'public' AND indexname NOT LIKE '%pkey'`;
+    const realIdx = idx.map((i) => ({
+      name: i.indexname, table: i.tablename, unique: /CREATE UNIQUE INDEX/.test(i.indexdef),
+      cols: list(/USING btree \((.*)\)/.exec(i.indexdef)[1]),
+    }));
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    assert.deepEqual(realIdx.sort(byName), [...exp.indexes].sort(byName), 'índices (nome, tabela, colunas, unicidade)');
+
+    const fks = await prisma.$queryRaw`
+      SELECT con.conname, rel.relname AS tbl, ref.relname AS ref_tbl, pg_get_constraintdef(con.oid) AS def,
+             con.confdeltype::text AS del, con.confupdtype::text AS upd
+      FROM pg_constraint con
+      JOIN pg_class rel ON rel.oid = con.conrelid
+      JOIN pg_class ref ON ref.oid = con.confrelid
+      WHERE con.contype = 'f' AND con.connamespace = 'public'::regnamespace`;
+    const ACTION = { r: 'RESTRICT', c: 'CASCADE', n: 'SET NULL' };
+    const realFks = fks.map((f) => {
+      const m = /FOREIGN KEY \((.*?)\) REFERENCES [^(]+\((.*?)\)/.exec(f.def);
+      return { name: f.conname, table: f.tbl, cols: list(m[1]), refTable: f.ref_tbl, refCols: list(m[2]), onDelete: ACTION[f.del], onUpdate: ACTION[f.upd] };
+    });
+    assert.deepEqual(realFks.sort(byName), [...exp.fks].sort(byName), 'chaves estrangeiras (inclui Session_userId_fkey)');
   });
 
   test('evento novo => 201; repetido => 200; um único registo', async () => {
@@ -188,5 +217,146 @@ describe('PostgreSQL real (Prisma)', { skip }, () => {
     const { hostname, agent } = await newAgent();
     await ingestPrintJobs({ repo, agent, body: makeEvent({ eventKey: `${hostname}:9:9` }) });
     await assert.rejects(prisma.computer.delete({ where: { id: agent.computerId } }));
+  });
+
+  // ---------------- Fase 2: utilizadores e sessões ----------------
+  const newUser = (role = 'VIEWER') => createUser(repo, { email: newEmail(), name: 'Utilizador de integração', role, password: 'palavra-passe-longa' }, FAST);
+  const session = (userId, expiresAt = new Date(Date.now() + 3_600_000)) => {
+    const token = generateUserToken();
+    return repo.createSession({ tokenHash: hashToken(token), userId, expiresAt }).then((row) => ({ token, row }));
+  };
+  const fakeRes = () => ({ set() { return this; }, status(c) { this.statusCode = c; return this; }, json() { return this; } });
+  const passes = async (token) => {
+    let ok = false;
+    await requireUser(repo)({ headers: { authorization: `Bearer ${token}` } }, fakeRes(), () => { ok = true; });
+    return ok;
+  };
+
+  test('User: criar, email em minúsculas, hash (não texto), valores por omissão e leitura por email e id', async () => {
+    const email = newEmail().toUpperCase().replace('@TESTE.INVALID', '@teste.invalid');
+    const created = await createUser(repo, { email, name: '  Ana  ', role: 'ADMIN', password: 'palavra-passe-longa' }, FAST);
+    assert.equal(created.email, email.toLowerCase());
+    assert.equal(created.name, 'Ana');
+    const byEmail = await repo.findUserByEmail(email.toLowerCase());
+    assert.equal(byEmail.id, created.id);
+    assert.equal(byEmail.active, true);
+    assert.equal(byEmail.lastLoginAt, null);
+    assert.ok(byEmail.createdAt instanceof Date);
+    assert.match(byEmail.passwordHash, /^scrypt\$1024\$8\$1\$/);
+    assert.ok(!byEmail.passwordHash.includes('palavra-passe-longa'));
+    assert.equal((await repo.findUserById(created.id)).email, created.email);
+    assert.equal(await repo.findUserById('00000000-0000-4000-8000-000000000000'), null);
+    assert.equal(await repo.findUserByEmail('nao-existe@teste.invalid'), null);
+  });
+
+  test('User: email único (violação reconhecida por isUniqueViolation) e o serviço devolve 409', async () => {
+    const u = await newUser();
+    let error;
+    try { await repo.createUser({ email: u.email, name: 'Outro', passwordHash: 'x', role: 'VIEWER' }); } catch (e) { error = e; }
+    assert.ok(error, 'devia falhar por email duplicado');
+    assert.equal(isUniqueViolation(error), true, `formato inesperado do erro: ${error?.code} ${error?.name}`);
+    await assert.rejects(
+      createUser(repo, { email: u.email.toUpperCase(), name: 'Outro', role: 'VIEWER', password: 'palavra-passe-longa' }, FAST),
+      (e) => e.status === 409 && e.code === 'EMAIL_IN_USE',
+    );
+  });
+
+  test('User: updateUser altera campos, devolve null se o id não existe, e listUsers não devolve o hash', async () => {
+    const u = await newUser();
+    const upd = await repo.updateUser(u.id, { active: false, role: 'ADMIN', name: 'Novo' });
+    assert.deepEqual([upd.active, upd.role, upd.name], [false, 'ADMIN', 'Novo']);
+    assert.equal(await repo.updateUser('00000000-0000-4000-8000-000000000000', { active: false }), null);
+    const mine = (await repo.listUsers()).filter((x) => x.email.startsWith(emailPrefix));
+    assert.ok(mine.length >= 1);
+    assert.ok(mine.every((x) => !('passwordHash' in x)));
+  });
+
+  test('Session: ligada ao utilizador (findSession devolve a sessão com o utilizador) e tokenHash único', async () => {
+    const u = await newUser();
+    const { token, row } = await session(u.id);
+    const found = await repo.findSession(hashToken(token));
+    assert.equal(found.id, row.id);
+    assert.equal(found.userId, u.id);
+    assert.equal(found.user.email, u.email);
+    assert.ok(found.expiresAt instanceof Date && found.createdAt instanceof Date);
+    assert.equal(await repo.findSession(hashToken(generateUserToken())), null);
+    let error;
+    try { await repo.createSession({ tokenHash: hashToken(token), userId: u.id, expiresAt: new Date(Date.now() + 1000) }); } catch (e) { error = e; }
+    assert.ok(error && isUniqueViolation(error), 'tokenHash duplicado devia falhar com violação única');
+  });
+
+  test('Session: FK — sessão para utilizador inexistente é recusada; utilizador com sessões não se apaga (RESTRICT)', async () => {
+    await assert.rejects(session('00000000-0000-4000-8000-000000000000'), 'FK Session_userId_fkey');
+    const u = await newUser();
+    await session(u.id);
+    await assert.rejects(prisma.user.delete({ where: { id: u.id } }), 'RESTRICT: o utilizador tem sessões');
+    await repo.deleteSessionsOfUser(u.id);
+    assert.equal(await count('session', { userId: u.id }), 0);
+    await prisma.user.delete({ where: { id: u.id } }); // sem sessões, já pode
+    assert.equal(await repo.findUserById(u.id), null);
+  });
+
+  test('Session: expiração — sessão expirada é recusada pelo middleware e removida por deleteExpiredSessions; a válida mantém-se', async () => {
+    const u = await newUser();
+    const valid = await session(u.id, new Date(Date.now() + 3_600_000));
+    const expired = await session(u.id, new Date(Date.now() - 1000));
+    assert.equal(await passes(valid.token), true);
+    assert.equal(await passes(expired.token), false, 'expirada');
+    await repo.deleteExpiredSessions(new Date());
+    assert.equal(await repo.findSession(hashToken(expired.token)), null);
+    assert.ok(await repo.findSession(hashToken(valid.token)));
+    assert.equal(await count('session', { userId: u.id }), 1);
+  });
+
+  test('Session: expiresAt é guardado e lido em UTC sem deslocação', async () => {
+    const u = await newUser();
+    const at = new Date('2030-06-01T22:30:00.000Z');
+    const { token } = await session(u.id, at);
+    assert.equal((await repo.findSession(hashToken(token))).expiresAt.toISOString(), at.toISOString());
+  });
+
+  test('Sessão: desativar o utilizador ou terminar a sessão impede o acesso; login real grava sessão e lastLoginAt', async () => {
+    const u = await newUser();
+    const limiter = createLoginLimiter();
+    const r = await login({ repo, limiter, body: { email: u.email, password: 'palavra-passe-longa' }, ip: '10.9.9.9', ttlHours: 2 });
+    assert.match(r.token, /^usr_/);
+    assert.equal(await count('session', { userId: u.id }), 1);
+    assert.ok((await repo.findUserById(u.id)).lastLoginAt instanceof Date);
+    assert.equal(await passes(r.token), true);
+    await repo.updateUser(u.id, { active: false });
+    assert.equal(await passes(r.token), false, 'conta desativada');
+    await repo.updateUser(u.id, { active: true });
+    await repo.deleteSession(hashToken(r.token));
+    assert.equal(await passes(r.token), false, 'sessão terminada');
+    await assert.rejects(login({ repo, limiter, body: { email: u.email, password: 'errada-errada' }, ip: '10.9.9.9', ttlHours: 2 }), (e) => e.status === 401);
+  });
+
+  test('Consulta (repositório Prisma): ordenação com nulos no fim, filtros, paginação, utilização por impressora e linhas para estatísticas', async () => {
+    const { hostname, agent } = await newAgent();
+    const ev = (n, o) => ingestPrintJobs({ repo, agent, body: makeEvent({ eventKey: `${hostname}:q${n}:1`, printedAt: `2026-03-0${n}T10:00:00Z`, ...o }) });
+    await ev(1, { pages: 5, documentName: 'Orçamento Vinil', printerName: 'PQ1', windowsUser: 'Ana' });
+    await ev(2, { pages: null, documentName: 'Cartaz', printerName: 'PQ1', windowsUser: null });
+    await ev(3, { pages: 9, documentName: 'Fatura', printerName: 'PQ2', windowsUser: 'ana' });
+    const f = { computerId: agent.computerId };
+    for (const sortDir of ['asc', 'desc']) {
+      const { items } = await repo.listJobs(f, { sortBy: 'pages', sortDir, take: 10 });
+      assert.equal(items.at(-1).pages, null, `nulos no fim (${sortDir})`);
+    }
+    const all = await repo.listJobs(f, { take: 10 });
+    assert.equal(all.total, 3);
+    assert.deepEqual(all.items.map((j) => j.documentName), ['Fatura', 'Cartaz', 'Orçamento Vinil']);
+    assert.equal(all.items[0].hostname, hostname);
+    const p2 = await repo.listJobs(f, { skip: 2, take: 2 });
+    assert.equal(p2.items.length, 1);
+    assert.equal((await repo.listJobs({ ...f, q: 'VINIL' }, { take: 10 })).total, 1, 'texto sem maiúsculas');
+    assert.equal((await repo.listJobs({ ...f, windowsUser: 'ANA' }, { take: 10 })).total, 2, 'utilizador sem maiúsculas');
+    assert.equal((await repo.listJobs({ ...f, from: new Date('2026-03-02T00:00:00Z'), to: new Date('2026-03-02T23:59:59Z') }, { take: 10 })).total, 1);
+    assert.equal((await repo.findJob(all.items[0].id)).printerName, 'PQ2');
+    assert.equal((await repo.jobRows(f, 100)).length, 3);
+    const usage = (await repo.usageBy('printer')).filter((u) => all.items.some((j) => j.printerId === u.id));
+    const pq1 = usage.find((u) => u.id === all.items.find((j) => j.printerName === 'PQ1').printerId);
+    assert.deepEqual([pq1.jobs, pq1.pages, pq1.jobsWithoutPages], [2, 5, 1]);
+    assert.ok(pq1.lastJobAt instanceof Date);
+    assert.equal(typeof (await repo.hasDemoData()), 'boolean');
   });
 });
