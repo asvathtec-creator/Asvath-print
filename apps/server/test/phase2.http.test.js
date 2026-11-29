@@ -98,6 +98,9 @@ test('HTTP: login (mensagem igual), limitação de tentativas (429) e logout', {
     assert.equal(a.status, 401);
     assert.equal(b.status, 401);
     assert.deepEqual(await a.json(), await b.json());
+    // O limite (3) conta falhas por IP+email. A tentativa com um email inexistente (a) conta para OUTRA chave,
+    // por isso são precisas 3 falhas contra admin@ (b + 2 seguintes) para a 4.ª tentativa, mesmo certa, ser bloqueada.
+    await bad('admin@asvath.pt', 'errada-errada');
     await bad('admin@asvath.pt', 'errada-errada');
     const blocked = await bad('admin@asvath.pt', PW);
     assert.equal(blocked.status, 429);

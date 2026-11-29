@@ -82,8 +82,11 @@ test('heartbeat e rota inexistente', { skip: skipReason }, async () => {
   try {
     const hb = await fetch(`${url}/api/v1/agents/heartbeat`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
     assert.equal(hb.status, 200);
+    // Desde a Fase 2 tudo o que não é /events nem /agents/heartbeat em /api/v1 exige SESSÃO DE UTILIZADOR (usr_...).
+    // Um token de agente (asv_...) numa rota inexistente é por isso 401 (autenticação antes do 404, sem revelar que rotas existem).
+    // O 404 de uma rota inexistente COM sessão válida está coberto em phase2.http.test.js ("tokens de agente e de utilizador não se misturam").
     const nf = await fetch(`${url}/api/v1/nao-existe`, { headers: { authorization: `Bearer ${token}` } });
-    assert.equal(nf.status, 404);
+    assert.equal(nf.status, 401);
     const hdr = await fetch(`${url}/health`);
     assert.equal(hdr.headers.get('access-control-allow-origin'), null, 'sem CORS aberto');
     assert.equal(hdr.headers.get('x-powered-by'), null);

@@ -36,7 +36,7 @@ import { StateView } from '../shared/state-view';
         <tbody>@for (u of items(); track u.id) {
           <tr>
             <td>{{ u.name }} @if (isMe(u)) { <span class="badge">Você</span> }</td><td>{{ u.email }}</td>
-            <td><select [attr.aria-label]="'Papel de ' + u.name" [ngModel]="u.role" (ngModelChange)="setRole(u, $event)" [disabled]="isMe(u) || busy()"><option value="VIEWER">Consulta</option><option value="ADMIN">Administrador</option></select></td>
+            <td><select [attr.aria-label]="'Papel de ' + u.name" [value]="u.role" (change)="onRole(u, $event)" [disabled]="isMe(u) || busy()"><option value="VIEWER">Consulta</option><option value="ADMIN">Administrador</option></select></td>
             <td><span class="badge" [class.ok]="u.active" [class.off]="!u.active">{{ u.active ? 'Ativo' : 'Desativado' }}</span></td>
             <td>{{ dt(u.lastLoginAt) }}</td>
             <td>
@@ -76,6 +76,17 @@ export class UsersPage implements OnInit {
     return this.run(async () => { await this.api.createUser(body); this.form = { name: '', email: '', role: 'VIEWER', password: '' }; }, 'Utilizador criado.');
   }
   toggle(u: User): Promise<void> { return this.run(() => this.api.updateUser(u.id, { active: !u.active }), u.active ? 'Utilizador desativado.' : 'Utilizador ativado.'); }
+  /**
+   * Mudança de papel pelo <select>. Sem ngModel de propósito: com ngModel o `disabled` só chegava ao elemento
+   * numa microtarefa posterior (o controlo é desativado de forma assíncrona), por isso a própria conta ficava
+   * brevemente editável. Assim o `[disabled]` é aplicado ao elemento no mesmo ciclo de deteção de alterações.
+   * Depois de guardar (ou de falhar) repõe o que o servidor tem, para o select nunca mostrar um papel que não foi guardado.
+   */
+  async onRole(u: User, event: Event): Promise<void> {
+    const select = event.target as HTMLSelectElement;
+    await this.setRole(u, select.value as Role);
+    select.value = this.items().find((x) => x.id === u.id)?.role ?? u.role;
+  }
   setRole(u: User, role: Role): Promise<void> { return role === u.role ? Promise.resolve() : this.run(() => this.api.updateUser(u.id, { role }), 'Papel alterado.'); }
   reset(u: User): Promise<void> {
     const password = window.prompt(`Nova palavra-passe para ${u.name} (mínimo 10 caracteres):`);
