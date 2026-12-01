@@ -21,7 +21,7 @@ O sistema acompanha apenas trabalhos enviados através do sistema de impressão 
 | `apps/server` | Backend (Node.js + Express + Prisma) | Fase 1 |
 | `apps/agent` | Agente Windows (Node.js + PowerShell) | Fase 1 |
 | `apps/web` | Dashboard (Angular + Angular Material) | Fase 2 (código escrito, por validar) |
-| `apps/mobile` | Aplicação móvel (Ionic + Angular) | Fase 2 (código escrito, por validar) |
+| `apps/mobile` | Aplicação móvel (capacitor +Ionic + Angular) | Fase 2 (código escrito, por validar) |
 | `shared` | Constantes e esquema do evento partilhados | Fase 1 |
 | `docs` | Relatórios e decisões | Todas |
 

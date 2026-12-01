@@ -1,0 +1,25 @@
+// Ligação dos tokens ao Ionic (tema único).
+:root {
+  --ion-font-family: var(--asv-font);
+  --ion-background-color: var(--asv-page);
+  --ion-text-color: var(--asv-ink);
+  --ion-color-primary: #0b2a55; --ion-color-primary-rgb: 11, 42, 85; --ion-color-primary-contrast: #fff; --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a2549; --ion-color-primary-tint: #243f67;
+  --ion-toolbar-background: var(--asv-navy); --ion-toolbar-color: #fff;
+  --ion-item-background: var(--asv-surface);
+  --ion-tab-bar-background: var(--asv-surface); --ion-tab-bar-color: var(--asv-ink-2); --ion-tab-bar-color-selected: var(--asv-navy);
+}
+ion-toolbar { --background: var(--asv-navy); --color: #fff; --min-height: 52px; }
+ion-toolbar.light { --background: var(--asv-surface); --color: var(--asv-ink); --border-color: var(--asv-line); }
+ion-title { font-weight: 650; letter-spacing: -0.01em; }
+ion-button { --border-radius: 10px; min-height: var(--asv-touch); text-transform: none; font-weight: 600; letter-spacing: 0; }
+ion-item { --min-height: var(--asv-touch); }
+ion-segment { --background: var(--asv-surface-2); }
+ion-segment-button { min-height: var(--asv-touch); --color: var(--asv-ink-2); --color-checked: var(--asv-navy); --indicator-color: var(--asv-surface); text-transform: none; font-weight: 600; }
+ion-tab-bar { border-top: 1px solid var(--asv-line); --border: 0; height: 60px; }
+ion-tab-button { min-height: var(--asv-touch); --color-selected: var(--asv-navy); font-weight: 600; }
+ion-tab-button.tab-selected { box-shadow: inset 0 3px 0 var(--asv-accent); }
+ion-searchbar { --border-radius: 10px; --box-shadow: none; --background: var(--asv-surface); min-height: var(--asv-touch); }
+ion-input { --highlight-color-focused: var(--asv-accent); min-height: var(--asv-touch); }
+:focus-visible { outline: 2px solid var(--asv-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }

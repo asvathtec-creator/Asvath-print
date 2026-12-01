@@ -1,6 +1,6 @@
 # Fase 2 — Fecho (Marco M2)
 
-Para preencher depois de percorrer `docs/FASE2-TAREFAS-DO-UTILIZADOR.md`. **Nada abaixo está confirmado até teres marcado.**
+Para preencher depois de percorrer `docs/FASE2-FECHO-TAREFAS-DO-UTILIZADOR.md` (e, antes, `docs/FASE2-TAREFAS-DO-UTILIZADOR.md`). **Nada abaixo está confirmado até teres marcado.**
 
 | Critério | Estado | Notas / data |
 |---|---|---|
@@ -13,7 +13,12 @@ Para preencher depois de percorrer `docs/FASE2-TAREFAS-DO-UTILIZADOR.md`. **Nada
 | Migração `users_and_sessions` aplicada e `db:diff` limpo | ☐ | |
 | Versões Angular/Ionic e Node 26 confirmadas (ver `decisoes-fase2.md`) | ☐ | |
 | Dados de exemplo removidos (`seed:demo:clear`) | ☐ | |
-| Revisão pelo administrador | ☐ | |
+| App Ionic instalada, compilada e testada no meu Windows (`mobile:test`, `mobile:build`) | ☐ | |
+| **APK de debug gerado e instalado num telemóvel** (`docs/APK-android.md`) | ☐ | |
+| App no telemóvel autentica contra o backend e mostra dados de exemplo | ☐ | |
+| CSV aberto no Excel (acentos; `=Teste de fórmula` como texto) | ☐ | |
+| Utilizador Consulta não vê "Utilizadores" nem consegue chamar rotas de administração | ☐ | |
+| Revisão do administrador (boss) | ☐ | |
 
 ## Problemas encontrados
 (usar o formato ecrã / o que fiz / o que esperava / o que aconteceu)

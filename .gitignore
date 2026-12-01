@@ -30,3 +30,42 @@ Thumbs.db
 .DS_Store
 .vscode/
 .idea/
+
+# ---------- Fase 2: app móvel (Ionic + Capacitor/Android) ----------
+.angular/
+out-tsc/
+www/
+apps/mobile/dist/
+apps/web/dist/
+# Configuração de desenvolvimento da app (contém o IP do teu computador): só o exemplo vai para o Git
+apps/mobile/config/dev/config.json
+# Android (gerado pelo Gradle / "cap sync")
+android/.gradle/
+android/app/build/
+android/build/
+android/captures/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/mobile/android/captures/
+apps/mobile/android/local.properties
+apps/mobile/android/app/src/main/assets/public/
+apps/mobile/android/app/src/main/assets/capacitor.config.json
+apps/mobile/android/app/src/main/assets/capacitor.plugins.json
+apps/mobile/android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+*.apks
+# Chaves de assinatura e palavras-passe de assinatura: NUNCA no Git
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+**/keystore.properties
+signing.properties

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SÓ DESENVOLVIMENTO. Copiar para android/app/src/debug/AndroidManifest.xml (ver docs/APK-android.md).
+  O Gradle junta este ficheiro APENAS às compilações "debug": o APK de produção (release) NUNCA o inclui.
+  Permite HTTP simples (a API de desenvolvimento no IP do computador). Em produção a API é HTTPS.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ICONS, IconName } from './icons';
+import { IconName, iconPaths } from './icons';
 
 /** Ícone decorativo (sempre aria-hidden). Um botão só com ícone tem de ter aria-label no próprio botão. */
 @Component({
@@ -12,5 +12,5 @@ import { ICONS, IconName } from './icons';
 export class AsvIcon {
   readonly name = input.required<IconName>();
   readonly size = input(20);
-  readonly paths = computed<readonly string[]>(() => ICONS[this.name()]);
+  readonly paths = computed<readonly string[]>(() => iconPaths(this.name()));
 }

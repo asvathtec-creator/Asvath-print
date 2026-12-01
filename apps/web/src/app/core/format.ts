@@ -80,6 +80,11 @@ export function pagesTotal(summary: { pages: number; jobsWithPages: number }): s
   return summary.jobsWithPages === 0 ? DASH : formatNumber(summary.pages);
 }
 
+/** Páginas de um total ou de uma linha de relatório: "—" se nenhum trabalho tem páginas (a soma 0 enganaria). */
+export function pagesOrDash(t: { jobs: number; jobsWithoutPages: number; pages: number }): string {
+  return t.jobs === t.jobsWithoutPages ? DASH : formatNumber(t.pages);
+}
+
 export function pagesNote(jobsWithoutPages: number): string {
   if (jobsWithoutPages <= 0) return '';
   return jobsWithoutPages === 1 ? '1 trabalho sem número de páginas' : `${jobsWithoutPages} trabalhos sem número de páginas`;
@@ -100,6 +105,11 @@ export const AGENT_STATUS_LABEL: Record<string, string> = {
   connected: 'Ligado', inactive: 'Inativo', disabled: 'Desativado', none: 'Sem agente',
 };
 export const ROLE_LABEL: Record<string, string> = { ADMIN: 'Administrador', VIEWER: 'Consulta' };
+
+/** Nome do papel em português. FUNÇÃO (e não a constante) para os componentes: ver docs/decisoes-fase2.md, "Constantes importadas em componentes". */
+export function roleLabel(role: string | null | undefined): string {
+  return ROLE_LABEL[role ?? ''] ?? '';
+}
 
 export type StatusKind = 'ok' | 'warn' | 'err' | 'mute';
 export interface StatusChip { label: string; kind: StatusKind; icon: IconName }

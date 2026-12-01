@@ -13,15 +13,32 @@ function toParams(obj: object): HttpParams {
   return params;
 }
 
+export type ErrorKind = 'offline' | 'network' | 'server' | 'forbidden' | 'client' | 'unknown';
+export interface ErrorInfo { kind: ErrorKind; message: string }
+
+/**
+ * Classifica o erro e devolve uma mensagem em português, sem detalhes internos.
+ * "offline" (sem internet no telemóvel) é distinto de "network" (há internet, mas o servidor não responde) e de "server" (erro 5xx).
+ */
+export function describeError(error: unknown, online: boolean = typeof navigator === 'undefined' || navigator.onLine !== false): ErrorInfo {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) {
+      return online
+        ? { kind: 'network', message: 'Não foi possível contactar o servidor. Verifique se o endereço está correto e se o servidor está ligado.' }
+        : { kind: 'offline', message: 'Sem ligação à internet. Verifique o Wi-Fi ou os dados móveis e tente de novo.' };
+    }
+    if (error.status >= 500) return { kind: 'server', message: 'O servidor teve um problema ao tratar o pedido. Tente novamente dentro de instantes.' };
+    if (error.status === 403) return { kind: 'forbidden', message: 'Não tem permissão para esta operação.' };
+    const body = error.error as Partial<ApiErrorBody> | null;
+    if (body?.error?.message) return { kind: 'client', message: body.error.message };
+    return { kind: 'client', message: `Não foi possível concluir o pedido (erro ${error.status}).` };
+  }
+  return { kind: 'unknown', message: error instanceof Error ? error.message : 'Ocorreu um erro inesperado.' };
+}
+
 /** Mensagem legível (português) para qualquer erro de pedido. */
 export function errorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) return 'Não foi possível contactar o servidor. Verifique a ligação e se o backend está a correr.';
-    const body = error.error as Partial<ApiErrorBody> | null;
-    if (body?.error?.message) return body.error.message;
-    return `Erro ${error.status} ao contactar o servidor.`;
-  }
-  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado.';
+  return describeError(error).message;
 }
 
 @Injectable({ providedIn: 'root' })

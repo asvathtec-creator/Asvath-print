@@ -1,0 +1,11 @@
+// Tokens (mesma linguagem do dashboard: ver docs/design-dashboard.md). Contraste AA verificado por cálculo.
+:root {
+  color-scheme: light;
+  --asv-navy: #0b2a55; --asv-accent: #1a5fbf; --asv-accent-bar: #2f6fbf; --asv-ice: #eaf1fb; --asv-ice-text: #c9daf5;
+  --asv-ink: #151a22; --asv-ink-2: #4a5565; --asv-line: #d6dde7; --asv-surface-2: #f4f6fa; --asv-page: #f7f9fc; --asv-surface: #fff;
+  --asv-ok: #146c2e; --asv-ok-bg: #e6f4ea; --asv-warn: #8a4b00; --asv-warn-bg: #fff3dc; --asv-err: #b3261e; --asv-err-bg: #fce9e7; --asv-mute: #4a5565; --asv-mute-bg: #edf0f5;
+  --asv-font: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, 'Roboto', sans-serif;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --asv-radius: 12px; --asv-touch: 44px;
+}
+// Modo escuro: não implementado; os tokens ficam isolados aqui para um futuro bloco prefers-color-scheme.

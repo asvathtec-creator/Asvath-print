@@ -1,18 +1,30 @@
-# apps/mobile
+# App móvel — ASVATH Print Monitor (Ionic 9 + Angular 21 + Capacitor 8, Android)
 
-Aplicação do administrador (Ionic + Angular). Fase 2.
+Consulta de informação (só leitura): Resumo, Histórico, Equipamentos (computadores, agentes, impressoras) e Conta.
+Mesma identidade do dashboard (`docs/design-dashboard.md`): azul corporativo, Inter auto-alojada, ícones próprios, chips de estado.
 
-**Estado honesto:** o código foi escrito sem acesso à rede, por isso **nunca foi instalado, compilado nem testado** (só a lógica de `core/format.ts` foi verificada com Node/tsc). As versões do Angular e do Ionic são **por validar** (ver `docs/decisoes-fase2.md`).
+> **Estado:** código escrito e testado com *stubs* do Ionic/Capacitor; **nunca instalado nem compilado com as dependências reais**
+> (sem rede no ambiente de desenvolvimento do código). Ver `docs/decisoes-fase2.md` e `docs/FASE2-FECHO-TAREFAS-DO-UTILIZADOR.md`.
 
-Fora dos workspaces da raiz: tem `package.json` e `package-lock.json` próprios.
+## Comandos (a partir da raiz do projeto, PowerShell)
 
-```powershell
-npm run mobile:install
-npm run mobile:dev
-npm run mobile:test
-npm run mobile:build
-```
-Corre em `http://localhost:8100`. O URL da API está em `public/config.json` (`apiUrl`); nunca no código.
+| Comando | O que faz |
+|---|---|
+| `npm run mobile:install` | instala as dependências da app |
+| `npm run mobile:config -- <IP-do-PC>` | escreve `apps/mobile/config/dev/config.json` com a API do computador (só desenvolvimento; ignorado pelo Git) |
+| `npm run mobile:dev` | servidor de desenvolvimento em http://localhost:8100 |
+| `npm run mobile:test` · `mobile:test:scripts` | testes da app · testes dos scripts de configuração/verificação |
+| `npm run mobile:build` | compilação de **produção** (usa `config/prod/config.json`) |
+| `npm run mobile:android:add` | cria a pasta `android/` (uma vez; exige `mobile:build` antes) |
+| `npm run mobile:android:debug` | compila em modo desenvolvimento, sincroniza (HTTP permitido) e abre o Android Studio |
+| `npm run mobile:android:release` | produção + sincroniza + **verificação** (`mobile:check-release`) + abre o Android Studio |
 
-Estrutura: `src/app/core` (config, sessão, interceptor, API, formatação), `src/app/pages`.
-Sem Capacitor nativo nem push (Fase 3).
+## Configuração por ambiente (nunca `localhost` no telemóvel)
+
+- Desenvolvimento: `config/dev/config.json` (criado por `mobile:config`), com `allowInsecureHttp: true`.
+- Produção: `config/prod/config.json`, **HTTPS obrigatório**. Tem um endereço de exemplo (`.invalid`) que o `check:release` recusa até ser substituído.
+- A app recusa no arranque: `localhost` na app nativa, e HTTP sem `allowInsecureHttp`.
+
+## Segurança
+
+Token da sessão no **Android Keystore** (`@aparajita/capacitor-secure-storage`); `sessionStorage` só no navegador. Terminar sessão, 401 ou sessão expirada apagam-no.

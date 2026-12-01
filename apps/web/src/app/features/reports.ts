@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiService, errorMessage } from '../core/api.service';
-import { DASH, dash, endOfDayIso, formatNumber, pagesNote, startOfDayIso } from '../core/format';
+import { dash, endOfDayIso, formatNumber, pagesNote, pagesOrDash, startOfDayIso } from '../core/format';
 import { ReportGroup, ReportResult } from '../core/models';
 import { AsvIcon } from '../shared/icon';
 import { PageHead } from '../shared/page-head';
@@ -92,8 +92,8 @@ export class ReportsPage {
   /** Explica porque os botões estão desativados (vazio quando estão disponíveis). */
   readonly blockedReason = () => (!this.from || !this.to ? 'Escolha as datas (De e Até) para continuar.' : this.rangeInvalid() ? 'Corrija o período: a data inicial é posterior à final.' : '');
   /** "—" se nenhum trabalho tem páginas (a soma 0 enganaria). */
-  readonly totalPages = (r: ReportResult) => (r.totals.jobs === r.totals.jobsWithoutPages ? DASH : formatNumber(r.totals.pages));
-  readonly rowPages = (row: Record<string, unknown>) => (+row['jobs']! === +row['jobsWithoutPages']! ? DASH : formatNumber(+row['pages']!));
+  readonly totalPages = (r: ReportResult) => pagesOrDash(r.totals);
+  readonly rowPages = (row: Record<string, unknown>) => pagesOrDash({ jobs: +row['jobs']!, jobsWithoutPages: +row['jobsWithoutPages']!, pages: +row['pages']! });
   from = ''; to = ''; groupBy: ReportGroup = 'day';
   readonly loading = signal(false); readonly downloading = signal(false);
   readonly error = signal<string | null>(null); readonly info = signal<string | null>(null);

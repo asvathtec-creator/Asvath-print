@@ -11,6 +11,7 @@ export const routes: Routes = [
       { path: 'resumo', loadComponent: () => import('./pages/summary').then((m) => m.SummaryPage) },
       { path: 'historico', loadComponent: () => import('./pages/history').then((m) => m.HistoryPage) },
       { path: 'equipamentos', loadComponent: () => import('./pages/devices').then((m) => m.DevicesPage) },
+      { path: 'conta', loadComponent: () => import('./pages/account').then((m) => m.AccountPage) },
       { path: '', pathMatch: 'full', redirectTo: 'resumo' },
     ],
   },

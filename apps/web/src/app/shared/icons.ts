@@ -41,3 +41,8 @@ export const ICONS = {
 } as const;
 
 export type IconName = keyof typeof ICONS;
+
+/** Caminhos SVG de um ícone. Função: os componentes não leem a constante ICONS diretamente. */
+export function iconPaths(name: IconName): readonly string[] {
+  return ICONS[name];
+}

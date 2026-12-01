@@ -7,7 +7,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../core/auth.service';
 import { MetaService } from '../core/meta.service';
-import { ROLE_LABEL } from '../core/format';
+import { roleLabel } from '../core/format';
 import { AsvChip } from './chip';
 import { AsvIcon } from './icon';
 import { IconName } from './icons';
@@ -93,7 +93,7 @@ export class Shell implements OnInit {
   private readonly narrow = toSignal(inject(BreakpointObserver).observe('(max-width: 1279.98px)').pipe(map((s) => s.matches)), { initialValue: false });
   private readonly manual = signal<boolean | null>(null);
   readonly collapsed = computed(() => this.manual() ?? this.narrow());
-  readonly role = () => ROLE_LABEL[this.auth.user()?.role ?? ''] ?? '';
+  readonly role = () => roleLabel(this.auth.user()?.role);
   readonly initials = () => (this.auth.user()?.name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
   readonly groups = (): NavGroup[] => [
     { title: 'Atividade', items: [{ path: '/visao-geral', label: 'Visão geral', icon: 'dashboard' }, { path: '/historico', label: 'Histórico', icon: 'history' }] },

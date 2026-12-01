@@ -7,7 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiService, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
-import { ROLE_LABEL, formatDateTime } from '../core/format';
+import { formatDateTime, roleLabel } from '../core/format';
 import { Role, User } from '../core/models';
 import { AsvChip } from '../shared/chip';
 import { AsvIcon } from '../shared/icon';
@@ -50,7 +50,7 @@ import { StateView } from '../shared/state-view';
                 <td>{{ u.email }}</td>
                 <td>
                   <span class="cell-main">
-                    <asv-chip [kind]="u.role === 'ADMIN' ? 'solid' : 'info'" [icon]="u.role === 'ADMIN' ? 'shield' : 'eye'" [small]="true">{{ roleLabel[u.role] }}</asv-chip>
+                    <asv-chip [kind]="u.role === 'ADMIN' ? 'solid' : 'info'" [icon]="u.role === 'ADMIN' ? 'shield' : 'eye'" [small]="true">{{ roleName(u.role) }}</asv-chip>
                     <span [matTooltip]="isMe(u) ? 'Não pode alterar o seu próprio papel' : ''">
                       <select class="asv-select" [attr.aria-label]="'Papel de ' + u.name" [value]="u.role" (change)="onRole(u, $event)" [disabled]="isMe(u) || busy()"><option value="VIEWER">Consulta</option><option value="ADMIN">Administrador</option></select>
                     </span>
@@ -80,7 +80,7 @@ import { StateView } from '../shared/state-view';
 export class UsersPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
-  readonly dt = formatDateTime; readonly roleLabel = ROLE_LABEL;
+  readonly dt = formatDateTime; readonly roleName = roleLabel;
   readonly loading = signal(true); readonly busy = signal(false);
   readonly error = signal<string | null>(null); readonly actionError = signal<string | null>(null); readonly message = signal<string | null>(null);
   readonly items = signal<User[]>([]);

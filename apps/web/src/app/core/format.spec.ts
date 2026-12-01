@@ -1,4 +1,4 @@
-import { DASH, agentChip, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, formatPeriod, formatRelative, pagesCell, pagesNote, pagesTotal, startOfDayIso } from './format';
+import { DASH, ROLE_LABEL, agentChip, dash, endOfDayIso, formatBytes, formatDateTime, formatNumber, formatPeriod, formatRelative, pagesOrDash, roleLabel, pagesCell, pagesNote, pagesTotal, startOfDayIso } from './format';
 
 describe('format', () => {
   it('campos ausentes mostram "—" e o zero verdadeiro mantém-se', () => {
@@ -51,5 +51,21 @@ describe('format', () => {
     expect(agentChip('connected', '2026-11-28T10:00:00Z').label).toBe('Ligado');
     expect(agentChip('disabled', null).label).toBe('Desativado');
     expect(agentChip('none', null).label).toBe('Sem agente');
+  });
+  it('constantes exportadas existem (não são undefined) e as funções que as usam respondem', () => {
+    expect(DASH).toBe('—');
+    expect(ROLE_LABEL['ADMIN']).toBe('Administrador');
+    expect(ROLE_LABEL['VIEWER']).toBe('Consulta');
+    expect(roleLabel('ADMIN')).toBe('Administrador');
+    expect(roleLabel('VIEWER')).toBe('Consulta');
+    expect(roleLabel('OUTRO')).toBe('');
+    expect(roleLabel(null)).toBe('');
+    expect(roleLabel(undefined)).toBe('');
+  });
+  it('páginas de um total de relatório: "—" se nenhum trabalho tem páginas', () => {
+    expect(pagesOrDash({ jobs: 5, jobsWithoutPages: 5, pages: 0 })).toBe(DASH);
+    expect(pagesOrDash({ jobs: 0, jobsWithoutPages: 0, pages: 0 })).toBe(DASH);
+    expect(pagesOrDash({ jobs: 5, jobsWithoutPages: 2, pages: 30 })).toBe(formatNumber(30));
+    expect(pagesOrDash({ jobs: 3, jobsWithoutPages: 0, pages: 0 })).toBe('0');
   });
 });

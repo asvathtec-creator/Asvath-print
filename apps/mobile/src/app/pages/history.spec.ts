@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '../core/ionic';
 import { ApiService } from '../core/api.service';
 import { HistoryPage } from './history';
 

@@ -56,14 +56,23 @@ export function loadConfig(env = process.env) {
   let corsOrigins;
   if (rawOrigins === null) corsOrigins = nodeEnv === 'production' ? [] : DEV_CORS_ORIGINS; // nunca aberto
   else corsOrigins = rawOrigins.split(',').map((o) => o.trim()).filter(Boolean);
-  for (const origin of corsOrigins) {
-    let ok = false;
-    try {
-      const u = new URL(origin);
-      ok = /^https?:$/.test(u.protocol) && u.origin === origin; // só origem: sem caminho nem barra final, nunca "*"
-    } catch { /* inválido */ }
-    if (!ok) problems.push(`CORS_ORIGINS contém uma origem inválida: "${origin}" (ex.: http://localhost:4200).`);
-  }
+  // Origens da app móvel (WebView do Capacitor), SEMPRE explícitas: vazio por omissão, também em desenvolvimento.
+  // No Android o Capacitor serve a app em <androidScheme>://localhost (ver apps/mobile/capacitor.config.ts).
+  const rawMobile = (env.CORS_MOBILE_ORIGINS ?? '').trim();
+  const mobileOrigins = rawMobile ? rawMobile.split(',').map((o) => o.trim()).filter(Boolean) : [];
+  const checkOrigins = (name, list) => {
+    for (const origin of list) {
+      let ok = false;
+      try {
+        const u = new URL(origin);
+        ok = /^https?:$/.test(u.protocol) && u.origin === origin; // só origem: sem caminho nem barra final, nunca "*"
+      } catch { /* inválido */ }
+      if (!ok) problems.push(`${name} contém uma origem inválida: "${origin}" (ex.: https://localhost).`);
+    }
+  };
+  checkOrigins('CORS_ORIGINS', corsOrigins);
+  checkOrigins('CORS_MOBILE_ORIGINS', mobileOrigins);
+  corsOrigins = [...new Set([...corsOrigins, ...mobileOrigins])];
 
   if (problems.length > 0) {
     const error = new Error(`Configuração inválida:\n - ${problems.join('\n - ')}`);
