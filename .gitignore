@@ -69,3 +69,5 @@ apps/mobile/android/capacitor-cordova-android-plugins/
 keystore.properties
 **/keystore.properties
 signing.properties
+
+*.patch
